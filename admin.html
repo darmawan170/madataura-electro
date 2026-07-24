@@ -4,12 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Admin Dashboard - Toko Mas Aji</title>
-  <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-gray-100 font-sans text-gray-800">
 
-  <!-- NAVBAR ADMIN -->
   <header class="bg-indigo-900 text-white shadow-md sticky top-0 z-40">
     <div class="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center">
       <div class="flex items-center gap-2">
@@ -23,8 +21,6 @@
   </header>
 
   <div class="max-w-6xl mx-auto px-4 py-6 grid grid-cols-1 md:grid-cols-4 gap-6">
-
-    <!-- SIDEBAR NAVIGASI -->
     <aside class="md:col-span-1 space-y-2">
       <button onclick="switchTab('products')" id="tab-btn-products" class="w-full text-left bg-indigo-600 text-white font-semibold py-3 px-4 rounded-xl shadow-sm transition flex items-center gap-2">
         📦 Kelola Produk
@@ -37,10 +33,7 @@
       </button>
     </aside>
 
-    <!-- KONTEN UTAMA -->
     <main class="md:col-span-3 space-y-6">
-
-      <!-- TAB 1: KELOLA PRODUK -->
       <section id="tab-products" class="space-y-4">
         <div class="bg-white p-5 rounded-2xl shadow-sm border flex justify-between items-center">
           <div>
@@ -65,15 +58,12 @@
                   <th class="p-4 text-center">Aksi</th>
                 </tr>
               </thead>
-              <tbody id="admin-product-table" class="divide-y text-xs">
-                <!-- Dirender via JS -->
-              </tbody>
+              <tbody id="admin-product-table" class="divide-y text-xs"></tbody>
             </table>
           </div>
         </div>
       </section>
 
-      <!-- TAB 2: KELOLA VOUCHER -->
       <section id="tab-vouchers" class="hidden space-y-4">
         <div class="bg-white p-5 rounded-2xl shadow-sm border flex justify-between items-center">
           <div>
@@ -98,40 +88,33 @@
                   <th class="p-4 text-center">Aksi</th>
                 </tr>
               </thead>
-              <tbody id="admin-voucher-table" class="divide-y text-xs">
-                <!-- Dirender via JS -->
-              </tbody>
+              <tbody id="admin-voucher-table" class="divide-y text-xs"></tbody>
             </table>
           </div>
         </div>
       </section>
 
-      <!-- TAB 3: PENGATURAN TOKO -->
       <section id="tab-settings" class="hidden space-y-4">
         <div class="bg-white p-6 rounded-2xl shadow-sm border space-y-4">
           <h2 class="text-lg font-bold text-gray-800 border-b pb-3">Pengaturan Toko & Kontak</h2>
-
           <div>
             <label class="block text-xs font-semibold text-gray-600 mb-1">Nomor WhatsApp Admin (Awali dengan 62)</label>
             <input type="text" id="setting-wa" class="w-full border rounded-xl p-2.5 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Contoh: 6281234567890">
             <p class="text-[11px] text-gray-400 mt-1">Nomor ini yang akan menerima rincian order dari pembeli.</p>
           </div>
-
           <div>
             <label class="block text-xs font-semibold text-gray-600 mb-1">Nomor E-Wallet (DANA / OVO / GoPay)</label>
             <input type="text" id="setting-ewallet" class="w-full border rounded-xl p-2.5 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Contoh: 0812-3456-7890 (a.n Mas Aji)">
           </div>
-
           <button onclick="saveSettings()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 px-6 rounded-xl text-xs shadow-md transition">
             💾 Simpan Pengaturan Toko
           </button>
         </div>
       </section>
-
     </main>
   </div>
 
-  <!-- MODAL FORM PRODUK (TAMBAH / EDIT) -->
+  <!-- MODAL PRODUK -->
   <div id="product-modal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-lg rounded-2xl overflow-hidden shadow-2xl p-6 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex justify-between items-center border-b pb-3">
@@ -158,21 +141,18 @@
           </div>
         </div>
 
-        <!-- MULTI FOTO & VIDEO -->
         <div class="space-y-2 bg-blue-50/60 border border-blue-100 p-3 rounded-xl">
           <div>
             <label class="block font-bold text-blue-900 mb-1">URL Gambar/Foto Produk * (Bisa beberapa, 1 URL per baris)</label>
             <textarea id="prod-images" rows="3" class="w-full border rounded-lg p-2 focus:ring-2 focus:ring-indigo-500 outline-none bg-white font-mono text-[11px]" placeholder="https://images.unsplash.com/photo-1...&#10;https://images.unsplash.com/photo-2..."></textarea>
             <p class="text-[10px] text-blue-700 mt-0.5">Baris pertama akan menjadi foto utama (cover produk).</p>
           </div>
-
           <div>
             <label class="block font-bold text-blue-900 mb-1">URL Video Produk (YouTube / MP4, 1 URL per baris, Opsional)</label>
             <textarea id="prod-videos" rows="2" class="w-full border rounded-lg p-2 focus:ring-2 focus:ring-indigo-500 outline-none bg-white font-mono text-[11px]" placeholder="https://www.youtube.com/watch?v=XXXXX&#10;https://website.com/video.mp4"></textarea>
           </div>
         </div>
 
-        <!-- SETTING PRE-ORDER -->
         <div class="bg-amber-50 border border-amber-200 p-3 rounded-xl space-y-2">
           <div class="flex items-center gap-2">
             <input type="checkbox" id="prod-is-po" onchange="togglePoInput()" class="w-4 h-4 text-amber-600 border-gray-300 rounded focus:ring-amber-500">
@@ -188,7 +168,6 @@
           <label class="block font-semibold text-gray-600 mb-1">Deskripsi Produk</label>
           <textarea id="prod-desc" rows="3" class="w-full border rounded-lg p-2 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Penjelasan rinci mengenai produk..."></textarea>
         </div>
-
         <div>
           <label class="block font-semibold text-gray-600 mb-1">Spesifikasi Singkat</label>
           <input type="text" id="prod-specs" class="w-full border rounded-lg p-2 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Ukuran: 2.5 Inch | Daya: 45W | DC 12V">
@@ -202,7 +181,7 @@
     </div>
   </div>
 
-  <!-- MODAL FORM VOUCHER -->
+  <!-- MODAL VOUCHER -->
   <div id="voucher-modal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-md rounded-2xl overflow-hidden shadow-2xl p-6 space-y-4">
       <div class="flex justify-between items-center border-b pb-3">
@@ -215,7 +194,6 @@
           <label class="block font-semibold text-gray-600 mb-1">Kode Voucher *</label>
           <input type="text" id="vouch-code" class="w-full border rounded-lg p-2 focus:ring-2 focus:ring-indigo-500 outline-none uppercase font-bold" placeholder="Contoh: ONGKIRMOJOKERTO">
         </div>
-
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block font-semibold text-gray-600 mb-1">Target Diskon *</label>
@@ -232,7 +210,6 @@
             </select>
           </div>
         </div>
-
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block font-semibold text-gray-600 mb-1">Nilai Potongan *</label>
@@ -243,7 +220,6 @@
             <input type="number" id="vouch-min" class="w-full border rounded-lg p-2 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="0 jika tanpa min.">
           </div>
         </div>
-
         <div class="flex items-center gap-2 pt-2">
           <input type="checkbox" id="vouch-visible" checked class="w-4 h-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500">
           <label for="vouch-visible" class="font-semibold text-gray-700">Tampilkan voucher ini di halaman depan web toko</label>
@@ -257,7 +233,6 @@
     </div>
   </div>
 
-  <!-- JAVASCRIPT LOGIC -->
   <script>
     const defaultProducts = [
       { id: 1, name: "Lampu BiLED Projie 2.5 Inch", price: 350000, category: "Aksesoris Motor", isPreOrder: true, poDays: 7, image: "https://images.unsplash.com/photo-1558981403-c5f9899a28bc?w=400&auto=format&fit=crop&q=80", images: ["https://images.unsplash.com/photo-1558981403-c5f9899a28bc?w=400&auto=format&fit=crop&q=80", "https://images.unsplash.com/photo-1518770660439-4636190af475?w=400&auto=format&fit=crop&q=80"], videos: [], description: "Lampu projector LED mobil/motor dengan cahaya terang.", specs: "2.5 Inch | 45W | DC 12V" },
@@ -286,7 +261,6 @@
       loadSettings();
     };
 
-    // RENDER TABLE PRODUK
     function renderAdminProducts() {
       const tableBody = document.getElementById("admin-product-table");
       if(products.length === 0) {
@@ -413,7 +387,7 @@
       const mainImage = images[0];
 
       if(id) {
-        const index = products.findIndex(p => p.id == id);
+        const index = products.findIndex(p => p.id === Number(id));
         if(index !== -1) {
           products[index] = { id: Number(id), name, price, category, image: mainImage, images, videos, isPreOrder, poDays, description, specs };
         }
@@ -436,7 +410,6 @@
       }
     }
 
-    // RENDER VOUCHER
     function renderAdminVouchers() {
       const tableBody = document.getElementById("admin-voucher-table");
       if(vouchers.length === 0) {
