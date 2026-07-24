@@ -234,319 +234,282 @@
   </div>
 
   <script>
-    const defaultProducts = [
-      { id: 1, name: "Lampu BiLED Projie 2.5 Inch", price: 350000, category: "Aksesoris Motor", isPreOrder: true, poDays: 7, image: "https://images.unsplash.com/photo-1558981403-c5f9899a28bc?w=400&auto=format&fit=crop&q=80", images: ["https://images.unsplash.com/photo-1558981403-c5f9899a28bc?w=400&auto=format&fit=crop&q=80", "https://images.unsplash.com/photo-1518770660439-4636190af475?w=400&auto=format&fit=crop&q=80"], videos: [], description: "Lampu projector LED mobil/motor dengan cahaya terang.", specs: "2.5 Inch | 45W | DC 12V" },
-      { id: 2, name: "Paket Saklar & Relay Set", price: 85000, category: "Kelistrikan", isPreOrder: false, poDays: 0, image: "https://images.unsplash.com/photo-1518770660439-4636190af475?w=400&auto=format&fit=crop&q=80", images: ["https://images.unsplash.com/photo-1518770660439-4636190af475?w=400&auto=format&fit=crop&q=80"], videos: [], description: "Paket relay set lengkap.", specs: "Relay 12V 40A | Fuse" },
-      { id: 3, name: "Bracket Stang Universal", price: 45000, category: "Bracket & Holder", isPreOrder: false, poDays: 0, image: "https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=400&auto=format&fit=crop&q=80", images: ["https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=400&auto=format&fit=crop&q=80"], videos: [], description: "Bracket dudukan tambahan.", specs: "Aluminium CNC | 22mm" },
-      { id: 4, name: "Voltmeter Digital DC 12V", price: 25000, category: "Indikator", isPreOrder: false, poDays: 0, image: "https://images.unsplash.com/photo-1563770660941-20978e870e26?w=400&auto=format&fit=crop&q=80", images: ["https://images.unsplash.com/photo-1563770660941-20978e870e26?w=400&auto=format&fit=crop&q=80"], videos: [], description: "Alat pengukur tegangan aki.", specs: "DC 4.5V-30V | Waterproof" }
-    ];
+      const BIN_ID = '6a63a516f5f4af5e29bc87e2';
+  const API_KEY = '$2a$10$DlG5N94jOox81XnsTPMRY.kETDwQaJLGuHWbOVmKiid9KS4aNzfJK';
+  const BIN_URL = `https://api.jsonbin.io/v3/b/${BIN_ID}`;
 
-    const defaultVouchers = [
-      { id: 1, code: "ONGKIRBEBAS", target: "ongkir", type: "fixed", value: 10000, minPurchase: 50000, isVisible: true },
-      { id: 2, code: "DISON10K", target: "product", type: "fixed", value: 10000, minPurchase: 100000, isVisible: true }
-    ];
+  let products = [];
+  let vouchers = [];
+  let storeSettings = { wa: "", ewallet: "" };
+  let storeData = {};
 
-    let products = JSON.parse(localStorage.getItem("admin_products")) || defaultProducts;
-    let vouchers = JSON.parse(localStorage.getItem("admin_vouchers")) || defaultVouchers;
+  // 1. MENGAMBIL DATA DARI SERVER (ONLINE)
+  window.onload = async function() {
+    document.getElementById("admin-product-table").innerHTML = `<tr><td colspan="6" class="p-6 text-center font-bold text-blue-600">⏳ Sedang mengambil data dari server...</td></tr>`;
+    
+    try {
+      const response = await fetch(BIN_URL, {
+        headers: { 'X-Master-Key': API_KEY }
+      });
+      const data = await response.json();
+      storeData = data.record;
+      
+      products = storeData.products || [];
+      vouchers = storeData.vouchers || [];
+      storeSettings = storeData.settings || { wa: "", ewallet: "" };
 
-    window.onload = function() {
-      if(!localStorage.getItem("admin_products")) {
-        localStorage.setItem("admin_products", JSON.stringify(defaultProducts));
-      }
-      if(!localStorage.getItem("admin_vouchers")) {
-        localStorage.setItem("admin_vouchers", JSON.stringify(defaultVouchers));
-      }
       renderAdminProducts();
       renderAdminVouchers();
       loadSettings();
-    };
+    } catch (error) {
+      alert("Gagal memuat data dari internet! Pastikan BIN_ID dan API_KEY benar.");
+    }
+  };
 
-    function renderAdminProducts() {
-      const tableBody = document.getElementById("admin-product-table");
-      if(products.length === 0) {
-        tableBody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-gray-400">Belum ada produk. Klik "+ Tambah Produk Baru".</td></tr>`;
-        return;
-      }
+  // 2. MENYIMPAN DATA KE SERVER (ONLINE)
+  async function saveDataToServer() {
+    storeData = { products, vouchers, settings: storeSettings };
+    try {
+      await fetch(BIN_URL, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Master-Key': API_KEY
+        },
+        body: JSON.stringify(storeData)
+      });
+    } catch (error) {
+      alert("Terjadi kesalahan saat menyimpan ke server online!");
+    }
+  }
 
-      tableBody.innerHTML = products.map(p => {
-        const poBadge = p.isPreOrder 
-          ? `<span class="bg-amber-100 text-amber-800 font-bold px-2 py-0.5 rounded text-[10px]">⏳ PO (${p.poDays} Hari)</span>`
-          : `<span class="bg-emerald-100 text-emerald-700 font-semibold px-2 py-0.5 rounded text-[10px]">⚡ Ready Stock</span>`;
-
-        const imgCount = (p.images && p.images.length > 0) ? p.images.length : (p.image ? 1 : 0);
-        const vidCount = (p.videos && p.videos.length > 0) ? p.videos.length : 0;
-        const mainImg = (p.images && p.images.length > 0) ? p.images[0] : (p.image || '');
-
-        return `
-          <tr class="hover:bg-gray-50 transition">
-            <td class="p-3">
-              <img src="${mainImg}" class="w-12 h-12 object-cover rounded-lg border">
-            </td>
-            <td class="p-3">
-              <p class="font-semibold text-gray-800">${p.name}</p>
-              <span class="text-[10px] text-gray-400">${p.category}</span>
-            </td>
-            <td class="p-3">
-              <span class="bg-blue-50 text-blue-700 font-bold px-2 py-0.5 rounded text-[10px]">🖼️ ${imgCount} Foto</span>
-              ${vidCount > 0 ? `<span class="bg-purple-50 text-purple-700 font-bold px-2 py-0.5 rounded text-[10px] ml-1">🎥 ${vidCount} Video</span>` : ''}
-            </td>
-            <td class="p-3">${poBadge}</td>
-            <td class="p-3 font-bold text-blue-600">Rp ${Number(p.price).toLocaleString('id-ID')}</td>
-            <td class="p-3 text-center">
-              <div class="flex justify-center gap-2">
-                <button onclick="editProduct(${p.id})" class="bg-amber-500 hover:bg-amber-600 text-white px-2.5 py-1 rounded-md transition font-semibold">Edit</button>
-                <button onclick="deleteProduct(${p.id})" class="bg-red-500 hover:bg-red-600 text-white px-2.5 py-1 rounded-md transition font-semibold">Hapus</button>
-              </div>
-            </td>
-          </tr>
-        `;
-      }).join('');
+  // LOGIKA PRODUK
+  function renderAdminProducts() {
+    const tableBody = document.getElementById("admin-product-table");
+    if(products.length === 0) {
+      tableBody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-gray-400">Belum ada produk. Klik "+ Tambah Produk Baru".</td></tr>`;
+      return;
     }
 
-    function togglePoInput() {
-      const isPo = document.getElementById("prod-is-po").checked;
-      const poContainer = document.getElementById("po-days-container");
-      if (isPo) {
-        poContainer.classList.remove("hidden");
-      } else {
-        poContainer.classList.add("hidden");
-        document.getElementById("prod-po-days").value = "";
-      }
+    tableBody.innerHTML = products.map(p => {
+      const poBadge = p.isPreOrder 
+        ? `<span class="bg-amber-100 text-amber-800 font-bold px-2 py-0.5 rounded text-[10px]">⏳ PO (${p.poDays} Hari)</span>`
+        : `<span class="bg-emerald-100 text-emerald-700 font-semibold px-2 py-0.5 rounded text-[10px]">⚡ Ready Stock</span>`;
+
+      const imgCount = (p.images && p.images.length > 0) ? p.images.length : (p.image ? 1 : 0);
+      const vidCount = (p.videos && p.videos.length > 0) ? p.videos.length : 0;
+      const mainImg = (p.images && p.images.length > 0) ? p.images[0] : (p.image || '');
+
+      return `
+        <tr class="hover:bg-gray-50 transition">
+          <td class="p-3"><img src="${mainImg}" class="w-12 h-12 object-cover rounded-lg border"></td>
+          <td class="p-3">
+            <p class="font-semibold text-gray-800">${p.name}</p>
+            <span class="text-[10px] text-gray-400">${p.category}</span>
+          </td>
+          <td class="p-3">
+            <span class="bg-blue-50 text-blue-700 font-bold px-2 py-0.5 rounded text-[10px]">🖼️ ${imgCount} Foto</span>
+            ${vidCount > 0 ? `<span class="bg-purple-50 text-purple-700 font-bold px-2 py-0.5 rounded text-[10px] ml-1">🎥 ${vidCount} Video</span>` : ''}
+          </td>
+          <td class="p-3">${poBadge}</td>
+          <td class="p-3 font-bold text-blue-600">Rp ${Number(p.price).toLocaleString('id-ID')}</td>
+          <td class="p-3 text-center">
+            <div class="flex justify-center gap-2">
+              <button onclick="editProduct(${p.id})" class="bg-amber-500 hover:bg-amber-600 text-white px-2.5 py-1 rounded-md transition font-semibold">Edit</button>
+              <button onclick="deleteProduct(${p.id})" class="bg-red-500 hover:bg-red-600 text-white px-2.5 py-1 rounded-md transition font-semibold">Hapus</button>
+            </div>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function togglePoInput() {
+    const isPo = document.getElementById("prod-is-po").checked;
+    const poContainer = document.getElementById("po-days-container");
+    if (isPo) { poContainer.classList.remove("hidden"); } 
+    else { poContainer.classList.add("hidden"); document.getElementById("prod-po-days").value = ""; }
+  }
+
+  function openAddProductModal() {
+    document.getElementById("modal-title").innerText = "Tambah Produk Baru";
+    document.getElementById("prod-id").value = "";
+    document.getElementById("prod-name").value = "";
+    document.getElementById("prod-price").value = "";
+    document.getElementById("prod-category").value = "";
+    document.getElementById("prod-images").value = "";
+    document.getElementById("prod-videos").value = "";
+    document.getElementById("prod-is-po").checked = false;
+    document.getElementById("prod-po-days").value = "";
+    document.getElementById("prod-desc").value = "";
+    document.getElementById("prod-specs").value = "";
+    togglePoInput();
+    document.getElementById("product-modal").classList.remove("hidden");
+  }
+
+  function editProduct(id) {
+    const p = products.find(item => item.id === id);
+    if(!p) return;
+    document.getElementById("modal-title").innerText = "Edit Produk";
+    document.getElementById("prod-id").value = p.id;
+    document.getElementById("prod-name").value = p.name;
+    document.getElementById("prod-price").value = p.price;
+    document.getElementById("prod-category").value = p.category;
+    document.getElementById("prod-images").value = (p.images && p.images.length > 0) ? p.images.join('\n') : (p.image || '');
+    document.getElementById("prod-videos").value = (p.videos && p.videos.length > 0) ? p.videos.join('\n') : '';
+    document.getElementById("prod-is-po").checked = p.isPreOrder || false;
+    document.getElementById("prod-po-days").value = p.poDays || "";
+    document.getElementById("prod-desc").value = p.description || "";
+    document.getElementById("prod-specs").value = p.specs || "";
+    togglePoInput();
+    document.getElementById("product-modal").classList.remove("hidden");
+  }
+
+  function closeProductModal() { document.getElementById("product-modal").classList.add("hidden"); }
+
+  async function saveProduct() {
+    const id = document.getElementById("prod-id").value;
+    const name = document.getElementById("prod-name").value.trim();
+    const price = Number(document.getElementById("prod-price").value);
+    const category = document.getElementById("prod-category").value.trim();
+    const images = document.getElementById("prod-images").value.trim().split('\n').map(s => s.trim()).filter(Boolean);
+    const videos = document.getElementById("prod-videos").value.trim().split('\n').map(s => s.trim()).filter(Boolean);
+    const isPreOrder = document.getElementById("prod-is-po").checked;
+    const poDays = isPreOrder ? Number(document.getElementById("prod-po-days").value) || 1 : 0;
+    const description = document.getElementById("prod-desc").value.trim();
+    const specs = document.getElementById("prod-specs").value.trim();
+
+    if(!name || !price || !category || images.length === 0) { alert("Data wajib diisi!"); return; }
+    if(isPreOrder && poDays <= 0) { alert("Masukkan estimasi hari PO!"); return; }
+
+    if(id) {
+      const index = products.findIndex(p => p.id === Number(id));
+      if(index !== -1) products[index] = { id: Number(id), name, price, category, image: images[0], images, videos, isPreOrder, poDays, description, specs };
+    } else {
+      const newId = products.length > 0 ? Math.max(...products.map(p => p.id)) + 1 : 1;
+      products.push({ id: newId, name, price, category, image: images[0], images, videos, isPreOrder, poDays, description, specs });
     }
 
-    function openAddProductModal() {
-      document.getElementById("modal-title").innerText = "Tambah Produk Baru";
-      document.getElementById("prod-id").value = "";
-      document.getElementById("prod-name").value = "";
-      document.getElementById("prod-price").value = "";
-      document.getElementById("prod-category").value = "";
-      document.getElementById("prod-images").value = "";
-      document.getElementById("prod-videos").value = "";
-      document.getElementById("prod-is-po").checked = false;
-      document.getElementById("prod-po-days").value = "";
-      document.getElementById("prod-desc").value = "";
-      document.getElementById("prod-specs").value = "";
-      togglePoInput();
-      document.getElementById("product-modal").classList.remove("hidden");
-    }
+    renderAdminProducts();
+    closeProductModal();
+    
+    // Simpan ke online
+    await saveDataToServer();
+    alert("Produk berhasil disimpan ke server!");
+  }
 
-    function editProduct(id) {
-      const p = products.find(item => item.id === id);
-      if(!p) return;
-
-      document.getElementById("modal-title").innerText = "Edit Produk";
-      document.getElementById("prod-id").value = p.id;
-      document.getElementById("prod-name").value = p.name;
-      document.getElementById("prod-price").value = p.price;
-      document.getElementById("prod-category").value = p.category;
-
-      const imgVal = (p.images && p.images.length > 0) ? p.images.join('\n') : (p.image || '');
-      const vidVal = (p.videos && p.videos.length > 0) ? p.videos.join('\n') : '';
-
-      document.getElementById("prod-images").value = imgVal;
-      document.getElementById("prod-videos").value = vidVal;
-      document.getElementById("prod-is-po").checked = p.isPreOrder || false;
-      document.getElementById("prod-po-days").value = p.poDays || "";
-      document.getElementById("prod-desc").value = p.description || "";
-      document.getElementById("prod-specs").value = p.specs || "";
-      togglePoInput();
-      document.getElementById("product-modal").classList.remove("hidden");
-    }
-
-    function closeProductModal() {
-      document.getElementById("product-modal").classList.add("hidden");
-    }
-
-    function saveProduct() {
-      const id = document.getElementById("prod-id").value;
-      const name = document.getElementById("prod-name").value.trim();
-      const price = Number(document.getElementById("prod-price").value);
-      const category = document.getElementById("prod-category").value.trim();
-      
-      const imagesText = document.getElementById("prod-images").value.trim();
-      const videosText = document.getElementById("prod-videos").value.trim();
-
-      const images = imagesText.split('\n').map(s => s.trim()).filter(Boolean);
-      const videos = videosText.split('\n').map(s => s.trim()).filter(Boolean);
-
-      const isPreOrder = document.getElementById("prod-is-po").checked;
-      const poDays = isPreOrder ? Number(document.getElementById("prod-po-days").value) || 1 : 0;
-      const description = document.getElementById("prod-desc").value.trim();
-      const specs = document.getElementById("prod-specs").value.trim();
-
-      if(!name || !price || !category || images.length === 0) {
-        alert("Nama, Harga, Kategori, dan minimal 1 URL Foto Wajib diisi!");
-        return;
-      }
-
-      if(isPreOrder && poDays <= 0) {
-        alert("Masukkan estimasi hari Pre-Order (minimal 1 hari)!");
-        return;
-      }
-
-      const mainImage = images[0];
-
-      if(id) {
-        const index = products.findIndex(p => p.id === Number(id));
-        if(index !== -1) {
-          products[index] = { id: Number(id), name, price, category, image: mainImage, images, videos, isPreOrder, poDays, description, specs };
-        }
-      } else {
-        const newId = products.length > 0 ? Math.max(...products.map(p => p.id)) + 1 : 1;
-        products.push({ id: newId, name, price, category, image: mainImage, images, videos, isPreOrder, poDays, description, specs });
-      }
-
-      localStorage.setItem("admin_products", JSON.stringify(products));
+  async function deleteProduct(id) {
+    if(confirm("Yakin ingin menghapus produk ini?")) {
+      products = products.filter(p => p.id !== id);
       renderAdminProducts();
-      closeProductModal();
-      alert("Produk berhasil disimpan!");
+      await saveDataToServer();
     }
+  }
 
-    function deleteProduct(id) {
-      if(confirm("Apakah Anda yakin ingin menghapus produk ini?")) {
-        products = products.filter(p => p.id !== id);
-        localStorage.setItem("admin_products", JSON.stringify(products));
-        renderAdminProducts();
-      }
+  // LOGIKA VOUCHER
+  function renderAdminVouchers() {
+    const tableBody = document.getElementById("admin-voucher-table");
+    if(vouchers.length === 0) {
+      tableBody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-gray-400">Belum ada voucher.</td></tr>`;
+      return;
     }
+    tableBody.innerHTML = vouchers.map(v => {
+      const valText = v.type === 'fixed' ? `Rp ${Number(v.value).toLocaleString('id-ID')}` : `${v.value}%`;
+      const visibleBadge = v.isVisible ? `<span class="bg-emerald-100 text-emerald-700 font-bold px-2 py-0.5 rounded text-[10px]">Tampil di Toko</span>` : `<span class="bg-gray-100 text-gray-500 font-semibold px-2 py-0.5 rounded text-[10px]">Disembunyikan</span>`;
+      return `
+        <tr class="hover:bg-gray-50 transition">
+          <td class="p-3 font-bold text-indigo-700 tracking-wider">${v.code}</td>
+          <td class="p-3 font-medium">${v.target === 'ongkir' ? '🚚 Ongkir' : '🛍️ Produk'}</td>
+          <td class="p-3 font-bold text-emerald-600">${valText}</td>
+          <td class="p-3 text-gray-600">Rp ${Number(v.minPurchase || 0).toLocaleString('id-ID')}</td>
+          <td class="p-3">${visibleBadge}</td>
+          <td class="p-3 text-center">
+            <div class="flex justify-center gap-1.5">
+              <button onclick="toggleVoucherVisibility(${v.id})" class="bg-blue-500 hover:bg-blue-600 text-white px-2 py-1 rounded-md transition font-semibold text-[11px]">${v.isVisible ? 'Sembunyikan' : 'Tampilkan'}</button>
+              <button onclick="deleteVoucher(${v.id})" class="bg-red-500 hover:bg-red-600 text-white px-2 py-1 rounded-md transition font-semibold text-[11px]">Hapus</button>
+            </div>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
 
-    function renderAdminVouchers() {
-      const tableBody = document.getElementById("admin-voucher-table");
-      if(vouchers.length === 0) {
-        tableBody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-gray-400">Belum ada voucher. Klik "+ Buat Voucher Baru".</td></tr>`;
-        return;
-      }
+  function openAddVoucherModal() {
+    document.getElementById("vouch-code").value = "";
+    document.getElementById("vouch-value").value = "";
+    document.getElementById("vouch-min").value = "";
+    document.getElementById("vouch-visible").checked = true;
+    document.getElementById("voucher-modal").classList.remove("hidden");
+  }
+  function closeVoucherModal() { document.getElementById("voucher-modal").classList.add("hidden"); }
 
-      tableBody.innerHTML = vouchers.map(v => {
-        const valText = v.type === 'fixed' ? `Rp ${Number(v.value).toLocaleString('id-ID')}` : `${v.value}%`;
-        const targetText = v.target === 'ongkir' ? '🚚 Ongkir' : '🛍️ Produk';
-        const visibleBadge = v.isVisible 
-          ? `<span class="bg-emerald-100 text-emerald-700 font-bold px-2 py-0.5 rounded text-[10px]">Tampil di Toko</span>`
-          : `<span class="bg-gray-100 text-gray-500 font-semibold px-2 py-0.5 rounded text-[10px]">Disembunyikan</span>`;
-        const toggleBtnText = v.isVisible ? 'Sembunyikan' : 'Tampilkan';
+  async function saveVoucher() {
+    const code = document.getElementById("vouch-code").value.trim().toUpperCase();
+    const value = Number(document.getElementById("vouch-value").value);
+    
+    if(!code || value <= 0) { alert("Kode dan Nilai harus diisi!"); return; }
+    if(vouchers.find(v => v.code === code)) { alert("Kode voucher sudah ada!"); return; }
 
-        return `
-          <tr class="hover:bg-gray-50 transition">
-            <td class="p-3 font-bold text-indigo-700 tracking-wider">${v.code}</td>
-            <td class="p-3 font-medium">${targetText}</td>
-            <td class="p-3 font-bold text-emerald-600">${valText}</td>
-            <td class="p-3 text-gray-600">Rp ${Number(v.minPurchase || 0).toLocaleString('id-ID')}</td>
-            <td class="p-3">${visibleBadge}</td>
-            <td class="p-3 text-center">
-              <div class="flex justify-center gap-1.5">
-                <button onclick="toggleVoucherVisibility(${v.id})" class="bg-blue-500 hover:bg-blue-600 text-white px-2 py-1 rounded-md transition font-semibold text-[11px]">${toggleBtnText}</button>
-                <button onclick="deleteVoucher(${v.id})" class="bg-red-500 hover:bg-red-600 text-white px-2 py-1 rounded-md transition font-semibold text-[11px]">Hapus</button>
-              </div>
-            </td>
-          </tr>
-        `;
-      }).join('');
-    }
+    const newId = vouchers.length > 0 ? Math.max(...vouchers.map(v => v.id)) + 1 : 1;
+    vouchers.push({
+      id: newId, code, 
+      target: document.getElementById("vouch-target").value, 
+      type: document.getElementById("vouch-type").value, 
+      value, 
+      minPurchase: Number(document.getElementById("vouch-min").value) || 0, 
+      isVisible: document.getElementById("vouch-visible").checked
+    });
 
-    function openAddVoucherModal() {
-      document.getElementById("vouch-code").value = "";
-      document.getElementById("vouch-value").value = "";
-      document.getElementById("vouch-min").value = "";
-      document.getElementById("vouch-visible").checked = true;
-      document.getElementById("voucher-modal").classList.remove("hidden");
-    }
+    renderAdminVouchers();
+    closeVoucherModal();
+    await saveDataToServer();
+    alert("Voucher berhasil disimpan ke server!");
+  }
 
-    function closeVoucherModal() {
-      document.getElementById("voucher-modal").classList.add("hidden");
-    }
-
-    function saveVoucher() {
-      const code = document.getElementById("vouch-code").value.trim().toUpperCase();
-      const target = document.getElementById("vouch-target").value;
-      const type = document.getElementById("vouch-type").value;
-      const value = Number(document.getElementById("vouch-value").value);
-      const minPurchase = Number(document.getElementById("vouch-min").value) || 0;
-      const isVisible = document.getElementById("vouch-visible").checked;
-
-      if(!code || value <= 0) {
-        alert("Kode Voucher dan Nilai Potongan harus diisi dengan benar!");
-        return;
-      }
-
-      const existing = vouchers.find(v => v.code === code);
-      if(existing) {
-        alert("Kode voucher tersebut sudah pernah dibuat!");
-        return;
-      }
-
-      const newId = vouchers.length > 0 ? Math.max(...vouchers.map(v => v.id)) + 1 : 1;
-      vouchers.push({ id: newId, code, target, type, value, minPurchase, isVisible });
-
-      localStorage.setItem("admin_vouchers", JSON.stringify(vouchers));
+  async function toggleVoucherVisibility(id) {
+    const v = vouchers.find(item => item.id === id);
+    if(v) {
+      v.isVisible = !v.isVisible;
       renderAdminVouchers();
-      closeVoucherModal();
-      alert("Voucher berhasil dibuat!");
+      await saveDataToServer();
     }
+  }
 
-    function toggleVoucherVisibility(id) {
-      const v = vouchers.find(item => item.id === id);
-      if(v) {
-        v.isVisible = !v.isVisible;
-        localStorage.setItem("admin_vouchers", JSON.stringify(vouchers));
-        renderAdminVouchers();
-      }
+  async function deleteVoucher(id) {
+    if(confirm("Yakin ingin menghapus voucher ini?")) {
+      vouchers = vouchers.filter(v => v.id !== id);
+      renderAdminVouchers();
+      await saveDataToServer();
     }
+  }
 
-    function deleteVoucher(id) {
-      if(confirm("Apakah Anda yakin ingin menghapus voucher ini?")) {
-        vouchers = vouchers.filter(v => v.id !== id);
-        localStorage.setItem("admin_vouchers", JSON.stringify(vouchers));
-        renderAdminVouchers();
-      }
-    }
+  // LOGIKA SETTINGS PENGATURAN TOKO
+  function loadSettings() {
+    document.getElementById("setting-wa").value = storeSettings.wa || "";
+    document.getElementById("setting-ewallet").value = storeSettings.ewallet || "";
+  }
 
-    function loadSettings() {
-      document.getElementById("setting-wa").value = localStorage.getItem("admin_wa") || "6281234567890";
-      document.getElementById("setting-ewallet").value = localStorage.getItem("admin_ewallet") || "0812-3456-7890 (a.n Toko Mas Aji)";
-    }
+  async function saveSettings() {
+    const wa = document.getElementById("setting-wa").value.trim();
+    if(!wa) { alert("Nomor WhatsApp Admin tidak boleh kosong!"); return; }
+    
+    storeSettings.wa = wa;
+    storeSettings.ewallet = document.getElementById("setting-ewallet").value.trim();
+    
+    await saveDataToServer();
+    alert("Pengaturan toko berhasil diperbarui ke server!");
+  }
 
-    function saveSettings() {
-      const wa = document.getElementById("setting-wa").value.trim();
-      const ewallet = document.getElementById("setting-ewallet").value.trim();
+  // TAB SWITCHER
+  function switchTab(tab) {
+    ["products", "vouchers", "settings"].forEach(t => {
+      document.getElementById(`tab-${t}`).classList.add("hidden");
+      document.getElementById(`tab-btn-${t}`).className = "w-full text-left bg-white text-gray-700 hover:bg-gray-50 font-semibold py-3 px-4 rounded-xl shadow-sm transition flex items-center gap-2";
+    });
+    document.getElementById(`tab-${tab}`).classList.remove("hidden");
+    document.getElementById(`tab-btn-${tab}`).className = "w-full text-left bg-indigo-600 text-white font-semibold py-3 px-4 rounded-xl shadow-sm transition flex items-center gap-2";
+  }
 
-      if(!wa) {
-        alert("Nomor WhatsApp Admin tidak boleh kosong!");
-        return;
-      }
-
-      localStorage.setItem("admin_wa", wa);
-      localStorage.setItem("admin_ewallet", ewallet);
-      alert("Pengaturan toko berhasil diperbarui!");
-    }
-
-    function switchTab(tab) {
-      const tabProducts = document.getElementById("tab-products");
-      const tabVouchers = document.getElementById("tab-vouchers");
-      const tabSettings = document.getElementById("tab-settings");
-
-      const btnProducts = document.getElementById("tab-btn-products");
-      const btnVouchers = document.getElementById("tab-btn-vouchers");
-      const btnSettings = document.getElementById("tab-btn-settings");
-
-      tabProducts.classList.add("hidden");
-      tabVouchers.classList.add("hidden");
-      tabSettings.classList.add("hidden");
-
-      btnProducts.className = "w-full text-left bg-white text-gray-700 hover:bg-gray-50 font-semibold py-3 px-4 rounded-xl shadow-sm transition flex items-center gap-2";
-      btnVouchers.className = "w-full text-left bg-white text-gray-700 hover:bg-gray-50 font-semibold py-3 px-4 rounded-xl shadow-sm transition flex items-center gap-2";
-      btnSettings.className = "w-full text-left bg-white text-gray-700 hover:bg-gray-50 font-semibold py-3 px-4 rounded-xl shadow-sm transition flex items-center gap-2";
-
-      if(tab === 'products') {
-        tabProducts.classList.remove("hidden");
-        btnProducts.className = "w-full text-left bg-indigo-600 text-white font-semibold py-3 px-4 rounded-xl shadow-sm transition flex items-center gap-2";
-      } else if(tab === 'vouchers') {
-        tabVouchers.classList.remove("hidden");
-        btnVouchers.className = "w-full text-left bg-indigo-600 text-white font-semibold py-3 px-4 rounded-xl shadow-sm transition flex items-center gap-2";
-      } else {
-        tabSettings.classList.remove("hidden");
-        btnSettings.className = "w-full text-left bg-indigo-600 text-white font-semibold py-3 px-4 rounded-xl shadow-sm transition flex items-center gap-2";
-      }
-    }
   </script>
 </body>
 </html>
