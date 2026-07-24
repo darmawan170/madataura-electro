@@ -45,7 +45,7 @@
         <div class="bg-white p-5 rounded-2xl shadow-sm border flex justify-between items-center">
           <div>
             <h2 class="text-lg font-bold text-gray-800">Daftar Produk Toko</h2>
-            <p class="text-xs text-gray-500">Kelola katalog barang & status Pre-Order toko Anda.</p>
+            <p class="text-xs text-gray-500">Kelola katalog barang, media foto/video & Pre-Order toko Anda.</p>
           </div>
           <button onclick="openAddProductModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-4 rounded-xl text-xs transition flex items-center gap-1 shadow-md">
             + Tambah Produk Baru
@@ -57,8 +57,9 @@
             <table class="w-full text-left text-sm">
               <thead class="bg-gray-50 border-b text-xs font-bold text-gray-600 uppercase">
                 <tr>
-                  <th class="p-4">Gambar</th>
+                  <th class="p-4">Foto Utama</th>
                   <th class="p-4">Nama Produk</th>
+                  <th class="p-4">Jumlah Media</th>
                   <th class="p-4">Status Stok</th>
                   <th class="p-4">Harga</th>
                   <th class="p-4 text-center">Aksi</th>
@@ -157,6 +158,20 @@
           </div>
         </div>
 
+        <!-- MULTI FOTO & VIDEO -->
+        <div class="space-y-2 bg-blue-50/60 border border-blue-100 p-3 rounded-xl">
+          <div>
+            <label class="block font-bold text-blue-900 mb-1">URL Gambar/Foto Produk * (Bisa beberapa, 1 URL per baris)</label>
+            <textarea id="prod-images" rows="3" class="w-full border rounded-lg p-2 focus:ring-2 focus:ring-indigo-500 outline-none bg-white font-mono text-[11px]" placeholder="https://images.unsplash.com/photo-1...&#10;https://images.unsplash.com/photo-2..."></textarea>
+            <p class="text-[10px] text-blue-700 mt-0.5">Baris pertama akan menjadi foto utama (cover produk).</p>
+          </div>
+
+          <div>
+            <label class="block font-bold text-blue-900 mb-1">URL Video Produk (YouTube / MP4, 1 URL per baris, Opsional)</label>
+            <textarea id="prod-videos" rows="2" class="w-full border rounded-lg p-2 focus:ring-2 focus:ring-indigo-500 outline-none bg-white font-mono text-[11px]" placeholder="https://www.youtube.com/watch?v=XXXXX&#10;https://website.com/video.mp4"></textarea>
+          </div>
+        </div>
+
         <!-- SETTING PRE-ORDER -->
         <div class="bg-amber-50 border border-amber-200 p-3 rounded-xl space-y-2">
           <div class="flex items-center gap-2">
@@ -167,11 +182,6 @@
             <label class="block font-semibold text-amber-900 mb-1">Estimasi Pengerjaan / PO (Hari)</label>
             <input type="number" id="prod-po-days" class="w-full border border-amber-300 rounded-lg p-2 bg-white focus:ring-2 focus:ring-amber-500 outline-none" placeholder="Contoh: 7" min="1">
           </div>
-        </div>
-
-        <div>
-          <label class="block font-semibold text-gray-600 mb-1">URL Gambar Produk *</label>
-          <input type="text" id="prod-image" class="w-full border rounded-lg p-2 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="https://images.unsplash.com/...">
         </div>
 
         <div>
@@ -250,10 +260,10 @@
   <!-- JAVASCRIPT LOGIC -->
   <script>
     const defaultProducts = [
-      { id: 1, name: "Lampu BiLED Projie 2.5 Inch", price: 350000, category: "Aksesoris Motor", isPreOrder: true, poDays: 7, image: "https://images.unsplash.com/photo-1558981403-c5f9899a28bc?w=400&auto=format&fit=crop&q=80", description: "Lampu projector LED mobil/motor dengan cahaya terang.", specs: "2.5 Inch | 45W | DC 12V" },
-      { id: 2, name: "Paket Saklar & Relay Set", price: 85000, category: "Kelistrikan", isPreOrder: false, poDays: 0, image: "https://images.unsplash.com/photo-1518770660439-4636190af475?w=400&auto=format&fit=crop&q=80", description: "Paket relay set lengkap.", specs: "Relay 12V 40A | Fuse" },
-      { id: 3, name: "Bracket Stang Universal", price: 45000, category: "Bracket & Holder", isPreOrder: false, poDays: 0, image: "https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=400&auto=format&fit=crop&q=80", description: "Bracket dudukan tambahan.", specs: "Aluminium CNC | 22mm" },
-      { id: 4, name: "Voltmeter Digital DC 12V", price: 25000, category: "Indikator", isPreOrder: false, poDays: 0, image: "https://images.unsplash.com/photo-1563770660941-20978e870e26?w=400&auto=format&fit=crop&q=80", description: "Alat pengukur tegangan aki.", specs: "DC 4.5V-30V | Waterproof" }
+      { id: 1, name: "Lampu BiLED Projie 2.5 Inch", price: 350000, category: "Aksesoris Motor", isPreOrder: true, poDays: 7, image: "https://images.unsplash.com/photo-1558981403-c5f9899a28bc?w=400&auto=format&fit=crop&q=80", images: ["https://images.unsplash.com/photo-1558981403-c5f9899a28bc?w=400&auto=format&fit=crop&q=80", "https://images.unsplash.com/photo-1518770660439-4636190af475?w=400&auto=format&fit=crop&q=80"], videos: [], description: "Lampu projector LED mobil/motor dengan cahaya terang.", specs: "2.5 Inch | 45W | DC 12V" },
+      { id: 2, name: "Paket Saklar & Relay Set", price: 85000, category: "Kelistrikan", isPreOrder: false, poDays: 0, image: "https://images.unsplash.com/photo-1518770660439-4636190af475?w=400&auto=format&fit=crop&q=80", images: ["https://images.unsplash.com/photo-1518770660439-4636190af475?w=400&auto=format&fit=crop&q=80"], videos: [], description: "Paket relay set lengkap.", specs: "Relay 12V 40A | Fuse" },
+      { id: 3, name: "Bracket Stang Universal", price: 45000, category: "Bracket & Holder", isPreOrder: false, poDays: 0, image: "https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=400&auto=format&fit=crop&q=80", images: ["https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=400&auto=format&fit=crop&q=80"], videos: [], description: "Bracket dudukan tambahan.", specs: "Aluminium CNC | 22mm" },
+      { id: 4, name: "Voltmeter Digital DC 12V", price: 25000, category: "Indikator", isPreOrder: false, poDays: 0, image: "https://images.unsplash.com/photo-1563770660941-20978e870e26?w=400&auto=format&fit=crop&q=80", images: ["https://images.unsplash.com/photo-1563770660941-20978e870e26?w=400&auto=format&fit=crop&q=80"], videos: [], description: "Alat pengukur tegangan aki.", specs: "DC 4.5V-30V | Waterproof" }
     ];
 
     const defaultVouchers = [
@@ -280,7 +290,7 @@
     function renderAdminProducts() {
       const tableBody = document.getElementById("admin-product-table");
       if(products.length === 0) {
-        tableBody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-gray-400">Belum ada produk. Klik "+ Tambah Produk Baru".</td></tr>`;
+        tableBody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-gray-400">Belum ada produk. Klik "+ Tambah Produk Baru".</td></tr>`;
         return;
       }
 
@@ -289,14 +299,22 @@
           ? `<span class="bg-amber-100 text-amber-800 font-bold px-2 py-0.5 rounded text-[10px]">⏳ PO (${p.poDays} Hari)</span>`
           : `<span class="bg-emerald-100 text-emerald-700 font-semibold px-2 py-0.5 rounded text-[10px]">⚡ Ready Stock</span>`;
 
+        const imgCount = (p.images && p.images.length > 0) ? p.images.length : (p.image ? 1 : 0);
+        const vidCount = (p.videos && p.videos.length > 0) ? p.videos.length : 0;
+        const mainImg = (p.images && p.images.length > 0) ? p.images[0] : (p.image || '');
+
         return `
           <tr class="hover:bg-gray-50 transition">
             <td class="p-3">
-              <img src="${p.image}" class="w-12 h-12 object-cover rounded-lg border">
+              <img src="${mainImg}" class="w-12 h-12 object-cover rounded-lg border">
             </td>
             <td class="p-3">
               <p class="font-semibold text-gray-800">${p.name}</p>
               <span class="text-[10px] text-gray-400">${p.category}</span>
+            </td>
+            <td class="p-3">
+              <span class="bg-blue-50 text-blue-700 font-bold px-2 py-0.5 rounded text-[10px]">🖼️ ${imgCount} Foto</span>
+              ${vidCount > 0 ? `<span class="bg-purple-50 text-purple-700 font-bold px-2 py-0.5 rounded text-[10px] ml-1">🎥 ${vidCount} Video</span>` : ''}
             </td>
             <td class="p-3">${poBadge}</td>
             <td class="p-3 font-bold text-blue-600">Rp ${Number(p.price).toLocaleString('id-ID')}</td>
@@ -311,7 +329,6 @@
       }).join('');
     }
 
-    // TOGGLE PO INPUT FORM
     function togglePoInput() {
       const isPo = document.getElementById("prod-is-po").checked;
       const poContainer = document.getElementById("po-days-container");
@@ -329,9 +346,10 @@
       document.getElementById("prod-name").value = "";
       document.getElementById("prod-price").value = "";
       document.getElementById("prod-category").value = "";
+      document.getElementById("prod-images").value = "";
+      document.getElementById("prod-videos").value = "";
       document.getElementById("prod-is-po").checked = false;
       document.getElementById("prod-po-days").value = "";
-      document.getElementById("prod-image").value = "";
       document.getElementById("prod-desc").value = "";
       document.getElementById("prod-specs").value = "";
       togglePoInput();
@@ -347,9 +365,14 @@
       document.getElementById("prod-name").value = p.name;
       document.getElementById("prod-price").value = p.price;
       document.getElementById("prod-category").value = p.category;
+
+      const imgVal = (p.images && p.images.length > 0) ? p.images.join('\n') : (p.image || '');
+      const vidVal = (p.videos && p.videos.length > 0) ? p.videos.join('\n') : '';
+
+      document.getElementById("prod-images").value = imgVal;
+      document.getElementById("prod-videos").value = vidVal;
       document.getElementById("prod-is-po").checked = p.isPreOrder || false;
       document.getElementById("prod-po-days").value = p.poDays || "";
-      document.getElementById("prod-image").value = p.image;
       document.getElementById("prod-desc").value = p.description || "";
       document.getElementById("prod-specs").value = p.specs || "";
       togglePoInput();
@@ -365,14 +388,20 @@
       const name = document.getElementById("prod-name").value.trim();
       const price = Number(document.getElementById("prod-price").value);
       const category = document.getElementById("prod-category").value.trim();
+      
+      const imagesText = document.getElementById("prod-images").value.trim();
+      const videosText = document.getElementById("prod-videos").value.trim();
+
+      const images = imagesText.split('\n').map(s => s.trim()).filter(Boolean);
+      const videos = videosText.split('\n').map(s => s.trim()).filter(Boolean);
+
       const isPreOrder = document.getElementById("prod-is-po").checked;
       const poDays = isPreOrder ? Number(document.getElementById("prod-po-days").value) || 1 : 0;
-      const image = document.getElementById("prod-image").value.trim();
       const description = document.getElementById("prod-desc").value.trim();
       const specs = document.getElementById("prod-specs").value.trim();
 
-      if(!name || !price || !category || !image) {
-        alert("Nama, Harga, Kategori, dan URL Gambar wajib diisi!");
+      if(!name || !price || !category || images.length === 0) {
+        alert("Nama, Harga, Kategori, dan minimal 1 URL Foto Wajib diisi!");
         return;
       }
 
@@ -381,14 +410,16 @@
         return;
       }
 
+      const mainImage = images[0];
+
       if(id) {
         const index = products.findIndex(p => p.id == id);
         if(index !== -1) {
-          products[index] = { id: Number(id), name, price, category, isPreOrder, poDays, image, description, specs };
+          products[index] = { id: Number(id), name, price, category, image: mainImage, images, videos, isPreOrder, poDays, description, specs };
         }
       } else {
         const newId = products.length > 0 ? Math.max(...products.map(p => p.id)) + 1 : 1;
-        products.push({ id: newId, name, price, category, isPreOrder, poDays, image, description, specs });
+        products.push({ id: newId, name, price, category, image: mainImage, images, videos, isPreOrder, poDays, description, specs });
       }
 
       localStorage.setItem("admin_products", JSON.stringify(products));
