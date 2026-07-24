@@ -45,7 +45,7 @@
         <div class="bg-white p-5 rounded-2xl shadow-sm border flex justify-between items-center">
           <div>
             <h2 class="text-lg font-bold text-gray-800">Daftar Produk Toko</h2>
-            <p class="text-xs text-gray-500">Kelola katalog barang yang tampil di toko online Anda.</p>
+            <p class="text-xs text-gray-500">Kelola katalog barang & status Pre-Order toko Anda.</p>
           </div>
           <button onclick="openAddProductModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-4 rounded-xl text-xs transition flex items-center gap-1 shadow-md">
             + Tambah Produk Baru
@@ -59,7 +59,7 @@
                 <tr>
                   <th class="p-4">Gambar</th>
                   <th class="p-4">Nama Produk</th>
-                  <th class="p-4">Kategori</th>
+                  <th class="p-4">Status Stok</th>
                   <th class="p-4">Harga</th>
                   <th class="p-4 text-center">Aksi</th>
                 </tr>
@@ -130,7 +130,7 @@
     </main>
   </div>
 
-  <!-- MODAL FORM PRODUK -->
+  <!-- MODAL FORM PRODUK (TAMBAH / EDIT) -->
   <div id="product-modal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-lg rounded-2xl overflow-hidden shadow-2xl p-6 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex justify-between items-center border-b pb-3">
@@ -154,6 +154,18 @@
           <div>
             <label class="block font-semibold text-gray-600 mb-1">Kategori *</label>
             <input type="text" id="prod-category" class="w-full border rounded-lg p-2 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Aksesoris Motor">
+          </div>
+        </div>
+
+        <!-- SETTING PRE-ORDER -->
+        <div class="bg-amber-50 border border-amber-200 p-3 rounded-xl space-y-2">
+          <div class="flex items-center gap-2">
+            <input type="checkbox" id="prod-is-po" onchange="togglePoInput()" class="w-4 h-4 text-amber-600 border-gray-300 rounded focus:ring-amber-500">
+            <label for="prod-is-po" class="font-bold text-amber-900 cursor-pointer">Sistem Pre-Order (PO)</label>
+          </div>
+          <div id="po-days-container" class="hidden pt-1">
+            <label class="block font-semibold text-amber-900 mb-1">Estimasi Pengerjaan / PO (Hari)</label>
+            <input type="number" id="prod-po-days" class="w-full border border-amber-300 rounded-lg p-2 bg-white focus:ring-2 focus:ring-amber-500 outline-none" placeholder="Contoh: 7" min="1">
           </div>
         </div>
 
@@ -190,7 +202,7 @@
 
       <div class="space-y-3 text-xs">
         <div>
-          <label class="block font-semibold text-gray-600 mb-1">Kode Voucher (Gunakan Huruf Kapital Tanpa Spasi) *</label>
+          <label class="block font-semibold text-gray-600 mb-1">Kode Voucher *</label>
           <input type="text" id="vouch-code" class="w-full border rounded-lg p-2 focus:ring-2 focus:ring-indigo-500 outline-none uppercase font-bold" placeholder="Contoh: ONGKIRMOJOKERTO">
         </div>
 
@@ -235,21 +247,18 @@
     </div>
   </div>
 
-  <!-- JAVASCRIPT LOGIC DASHBOARD -->
+  <!-- JAVASCRIPT LOGIC -->
   <script>
-    // DATA DEFAULT PRODUK
     const defaultProducts = [
-      { id: 1, name: "Lampu BiLED Projie 2.5 Inch", price: 350000, category: "Aksesoris Motor", image: "https://images.unsplash.com/photo-1558981403-c5f9899a28bc?w=400&auto=format&fit=crop&q=80", description: "Lampu projector LED mobil/motor dengan cahaya yang terang dan fokus.", specs: "Ukuran: 2.5 Inch | Daya: 45W/55W | DC 12V" },
-      { id: 2, name: "Paket Saklar & Relay Set", price: 85000, category: "Kelistrikan", image: "https://images.unsplash.com/photo-1518770660439-4636190af475?w=400&auto=format&fit=crop&q=80", description: "Paket relay set lengkap dengan sekring pengaman dan saklar.", specs: "Relay 4 Kaki 12V 40A | Fuse" },
-      { id: 3, name: "Bracket Stang Universal", price: 45000, category: "Bracket & Holder", image: "https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=400&auto=format&fit=crop&q=80", description: "Bracket dudukan tambahan multifungsi untuk stang motor.", specs: "Bahan: Aluminium CNC Alloy | Lubang 22mm" },
-      { id: 4, name: "Voltmeter Digital DC 12V", price: 25000, category: "Indikator", image: "https://images.unsplash.com/photo-1563770660941-20978e870e26?w=400&auto=format&fit=crop&q=80", description: "Alat pengukur tegangan aki kendaraan secara digital.", specs: "DC 4.5V - 30V | Waterproof" }
+      { id: 1, name: "Lampu BiLED Projie 2.5 Inch", price: 350000, category: "Aksesoris Motor", isPreOrder: true, poDays: 7, image: "https://images.unsplash.com/photo-1558981403-c5f9899a28bc?w=400&auto=format&fit=crop&q=80", description: "Lampu projector LED mobil/motor dengan cahaya terang.", specs: "2.5 Inch | 45W | DC 12V" },
+      { id: 2, name: "Paket Saklar & Relay Set", price: 85000, category: "Kelistrikan", isPreOrder: false, poDays: 0, image: "https://images.unsplash.com/photo-1518770660439-4636190af475?w=400&auto=format&fit=crop&q=80", description: "Paket relay set lengkap.", specs: "Relay 12V 40A | Fuse" },
+      { id: 3, name: "Bracket Stang Universal", price: 45000, category: "Bracket & Holder", isPreOrder: false, poDays: 0, image: "https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=400&auto=format&fit=crop&q=80", description: "Bracket dudukan tambahan.", specs: "Aluminium CNC | 22mm" },
+      { id: 4, name: "Voltmeter Digital DC 12V", price: 25000, category: "Indikator", isPreOrder: false, poDays: 0, image: "https://images.unsplash.com/photo-1563770660941-20978e870e26?w=400&auto=format&fit=crop&q=80", description: "Alat pengukur tegangan aki.", specs: "DC 4.5V-30V | Waterproof" }
     ];
 
-    // DATA DEFAULT VOUCHER
     const defaultVouchers = [
       { id: 1, code: "ONGKIRBEBAS", target: "ongkir", type: "fixed", value: 10000, minPurchase: 50000, isVisible: true },
-      { id: 2, code: "DISON10K", target: "product", type: "fixed", value: 10000, minPurchase: 100000, isVisible: true },
-      { id: 3, code: "DISKON5PERSEN", target: "product", type: "percent", value: 5, minPurchase: 0, isVisible: false }
+      { id: 2, code: "DISON10K", target: "product", type: "fixed", value: 10000, minPurchase: 100000, isVisible: true }
     ];
 
     let products = JSON.parse(localStorage.getItem("admin_products")) || defaultProducts;
@@ -267,7 +276,7 @@
       loadSettings();
     };
 
-    // RENDER PRODUK
+    // RENDER TABLE PRODUK
     function renderAdminProducts() {
       const tableBody = document.getElementById("admin-product-table");
       if(products.length === 0) {
@@ -275,22 +284,125 @@
         return;
       }
 
-      tableBody.innerHTML = products.map(p => `
-        <tr class="hover:bg-gray-50 transition">
-          <td class="p-3">
-            <img src="${p.image}" class="w-12 h-12 object-cover rounded-lg border">
-          </td>
-          <td class="p-3 font-semibold text-gray-800">${p.name}</td>
-          <td class="p-3"><span class="bg-gray-100 text-gray-600 px-2 py-0.5 rounded text-[11px]">${p.category}</span></td>
-          <td class="p-3 font-bold text-blue-600">Rp ${Number(p.price).toLocaleString('id-ID')}</td>
-          <td class="p-3 text-center">
-            <div class="flex justify-center gap-2">
-              <button onclick="editProduct(${p.id})" class="bg-amber-500 hover:bg-amber-600 text-white px-2.5 py-1 rounded-md transition font-semibold">Edit</button>
-              <button onclick="deleteProduct(${p.id})" class="bg-red-500 hover:bg-red-600 text-white px-2.5 py-1 rounded-md transition font-semibold">Hapus</button>
-            </div>
-          </td>
-        </tr>
-      `).join('');
+      tableBody.innerHTML = products.map(p => {
+        const poBadge = p.isPreOrder 
+          ? `<span class="bg-amber-100 text-amber-800 font-bold px-2 py-0.5 rounded text-[10px]">⏳ PO (${p.poDays} Hari)</span>`
+          : `<span class="bg-emerald-100 text-emerald-700 font-semibold px-2 py-0.5 rounded text-[10px]">⚡ Ready Stock</span>`;
+
+        return `
+          <tr class="hover:bg-gray-50 transition">
+            <td class="p-3">
+              <img src="${p.image}" class="w-12 h-12 object-cover rounded-lg border">
+            </td>
+            <td class="p-3">
+              <p class="font-semibold text-gray-800">${p.name}</p>
+              <span class="text-[10px] text-gray-400">${p.category}</span>
+            </td>
+            <td class="p-3">${poBadge}</td>
+            <td class="p-3 font-bold text-blue-600">Rp ${Number(p.price).toLocaleString('id-ID')}</td>
+            <td class="p-3 text-center">
+              <div class="flex justify-center gap-2">
+                <button onclick="editProduct(${p.id})" class="bg-amber-500 hover:bg-amber-600 text-white px-2.5 py-1 rounded-md transition font-semibold">Edit</button>
+                <button onclick="deleteProduct(${p.id})" class="bg-red-500 hover:bg-red-600 text-white px-2.5 py-1 rounded-md transition font-semibold">Hapus</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // TOGGLE PO INPUT FORM
+    function togglePoInput() {
+      const isPo = document.getElementById("prod-is-po").checked;
+      const poContainer = document.getElementById("po-days-container");
+      if (isPo) {
+        poContainer.classList.remove("hidden");
+      } else {
+        poContainer.classList.add("hidden");
+        document.getElementById("prod-po-days").value = "";
+      }
+    }
+
+    function openAddProductModal() {
+      document.getElementById("modal-title").innerText = "Tambah Produk Baru";
+      document.getElementById("prod-id").value = "";
+      document.getElementById("prod-name").value = "";
+      document.getElementById("prod-price").value = "";
+      document.getElementById("prod-category").value = "";
+      document.getElementById("prod-is-po").checked = false;
+      document.getElementById("prod-po-days").value = "";
+      document.getElementById("prod-image").value = "";
+      document.getElementById("prod-desc").value = "";
+      document.getElementById("prod-specs").value = "";
+      togglePoInput();
+      document.getElementById("product-modal").classList.remove("hidden");
+    }
+
+    function editProduct(id) {
+      const p = products.find(item => item.id === id);
+      if(!p) return;
+
+      document.getElementById("modal-title").innerText = "Edit Produk";
+      document.getElementById("prod-id").value = p.id;
+      document.getElementById("prod-name").value = p.name;
+      document.getElementById("prod-price").value = p.price;
+      document.getElementById("prod-category").value = p.category;
+      document.getElementById("prod-is-po").checked = p.isPreOrder || false;
+      document.getElementById("prod-po-days").value = p.poDays || "";
+      document.getElementById("prod-image").value = p.image;
+      document.getElementById("prod-desc").value = p.description || "";
+      document.getElementById("prod-specs").value = p.specs || "";
+      togglePoInput();
+      document.getElementById("product-modal").classList.remove("hidden");
+    }
+
+    function closeProductModal() {
+      document.getElementById("product-modal").classList.add("hidden");
+    }
+
+    function saveProduct() {
+      const id = document.getElementById("prod-id").value;
+      const name = document.getElementById("prod-name").value.trim();
+      const price = Number(document.getElementById("prod-price").value);
+      const category = document.getElementById("prod-category").value.trim();
+      const isPreOrder = document.getElementById("prod-is-po").checked;
+      const poDays = isPreOrder ? Number(document.getElementById("prod-po-days").value) || 1 : 0;
+      const image = document.getElementById("prod-image").value.trim();
+      const description = document.getElementById("prod-desc").value.trim();
+      const specs = document.getElementById("prod-specs").value.trim();
+
+      if(!name || !price || !category || !image) {
+        alert("Nama, Harga, Kategori, dan URL Gambar wajib diisi!");
+        return;
+      }
+
+      if(isPreOrder && poDays <= 0) {
+        alert("Masukkan estimasi hari Pre-Order (minimal 1 hari)!");
+        return;
+      }
+
+      if(id) {
+        const index = products.findIndex(p => p.id == id);
+        if(index !== -1) {
+          products[index] = { id: Number(id), name, price, category, isPreOrder, poDays, image, description, specs };
+        }
+      } else {
+        const newId = products.length > 0 ? Math.max(...products.map(p => p.id)) + 1 : 1;
+        products.push({ id: newId, name, price, category, isPreOrder, poDays, image, description, specs });
+      }
+
+      localStorage.setItem("admin_products", JSON.stringify(products));
+      renderAdminProducts();
+      closeProductModal();
+      alert("Produk berhasil disimpan!");
+    }
+
+    function deleteProduct(id) {
+      if(confirm("Apakah Anda yakin ingin menghapus produk ini?")) {
+        products = products.filter(p => p.id !== id);
+        localStorage.setItem("admin_products", JSON.stringify(products));
+        renderAdminProducts();
+      }
     }
 
     // RENDER VOUCHER
@@ -327,77 +439,6 @@
       }).join('');
     }
 
-    // HANDLER MODAL PRODUK
-    function openAddProductModal() {
-      document.getElementById("modal-title").innerText = "Tambah Produk Baru";
-      document.getElementById("prod-id").value = "";
-      document.getElementById("prod-name").value = "";
-      document.getElementById("prod-price").value = "";
-      document.getElementById("prod-category").value = "";
-      document.getElementById("prod-image").value = "";
-      document.getElementById("prod-desc").value = "";
-      document.getElementById("prod-specs").value = "";
-      document.getElementById("product-modal").classList.remove("hidden");
-    }
-
-    function editProduct(id) {
-      const p = products.find(item => item.id === id);
-      if(!p) return;
-
-      document.getElementById("modal-title").innerText = "Edit Produk";
-      document.getElementById("prod-id").value = p.id;
-      document.getElementById("prod-name").value = p.name;
-      document.getElementById("prod-price").value = p.price;
-      document.getElementById("prod-category").value = p.category;
-      document.getElementById("prod-image").value = p.image;
-      document.getElementById("prod-desc").value = p.description || "";
-      document.getElementById("prod-specs").value = p.specs || "";
-      document.getElementById("product-modal").classList.remove("hidden");
-    }
-
-    function closeProductModal() {
-      document.getElementById("product-modal").classList.add("hidden");
-    }
-
-    function saveProduct() {
-      const id = document.getElementById("prod-id").value;
-      const name = document.getElementById("prod-name").value.trim();
-      const price = Number(document.getElementById("prod-price").value);
-      const category = document.getElementById("prod-category").value.trim();
-      const image = document.getElementById("prod-image").value.trim();
-      const description = document.getElementById("prod-desc").value.trim();
-      const specs = document.getElementById("prod-specs").value.trim();
-
-      if(!name || !price || !category || !image) {
-        alert("Nama, Harga, Kategori, dan URL Gambar wajib diisi!");
-        return;
-      }
-
-      if(id) {
-        const index = products.findIndex(p => p.id == id);
-        if(index !== -1) {
-          products[index] = { id: Number(id), name, price, category, image, description, specs };
-        }
-      } else {
-        const newId = products.length > 0 ? Math.max(...products.map(p => p.id)) + 1 : 1;
-        products.push({ id: newId, name, price, category, image, description, specs });
-      }
-
-      localStorage.setItem("admin_products", JSON.stringify(products));
-      renderAdminProducts();
-      closeProductModal();
-      alert("Produk berhasil disimpan!");
-    }
-
-    function deleteProduct(id) {
-      if(confirm("Apakah Anda yakin ingin menghapus produk ini?")) {
-        products = products.filter(p => p.id !== id);
-        localStorage.setItem("admin_products", JSON.stringify(products));
-        renderAdminProducts();
-      }
-    }
-
-    // HANDLER MODAL VOUCHER
     function openAddVoucherModal() {
       document.getElementById("vouch-code").value = "";
       document.getElementById("vouch-value").value = "";
@@ -423,10 +464,9 @@
         return;
       }
 
-      // Cek apakah kode sudah ada
       const existing = vouchers.find(v => v.code === code);
       if(existing) {
-        alert("Kode voucher tersebut sudah pernah dibuat! Silakan gunakan kode lain.");
+        alert("Kode voucher tersebut sudah pernah dibuat!");
         return;
       }
 
@@ -456,7 +496,6 @@
       }
     }
 
-    // PENGATURAN TOKO
     function loadSettings() {
       document.getElementById("setting-wa").value = localStorage.getItem("admin_wa") || "6281234567890";
       document.getElementById("setting-ewallet").value = localStorage.getItem("admin_ewallet") || "0812-3456-7890 (a.n Toko Mas Aji)";
@@ -476,7 +515,6 @@
       alert("Pengaturan toko berhasil diperbarui!");
     }
 
-    // TABS NAVIGASI
     function switchTab(tab) {
       const tabProducts = document.getElementById("tab-products");
       const tabVouchers = document.getElementById("tab-vouchers");
