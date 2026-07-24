@@ -407,8 +407,8 @@
           <div>
             <label class="block text-xs font-semibold text-gray-600 mb-1">Metode Pembayaran *</label>
             <select id="payment-method" onchange="handlePaymentChange()" class="w-full border rounded-lg p-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
-              <option value="QRIS">QRIS (Semua E-Wallet / M-Banking)</option>
-              <option value="E-Wallet">E-Wallet Transfer (Dana/OVO/GoPay)</option>
+              <option value="Transfer Bank">Transfer Bank</option>
+              <option value="E-Wallet">E-Wallet</option>
               <option value="COD">COD (Bayar di Tempat)</option>
             </select>
           </div>
@@ -788,16 +788,18 @@
       const method = document.getElementById("payment-method").value;
       const infoBox = document.getElementById("payment-info");
 
-      if (method === "QRIS") {
+      if (method === "Transfer Bank") {
         infoBox.innerHTML = `
-          <p class="font-bold">📱 QRIS All Payment</p>
-          <p>Scan barcode QRIS toko kami menggunakan BCA, Mandiri, Dana, OVO, GoPay, LinkAja, dll.</p>
+          <p class="font-bold">💳 Transfer Bank</p>
+          <p>pilih bank tujuan: (Bank Mandiri) 1420027306041 (MUHAMMAD AJI DARMAWAN)</p>
+          <p2>PENTING: Screenshot dan jangan lupa untuk mengirimkan foto screenshot bukti transfer di chat WhatsApp bersama pesan ini!</p2>.   
         `;
       } else if (method === "E-Wallet") {
         const ewalletNumber = localStorage.getItem("admin_ewallet") || "0812-3456-7890 (a.n Toko Mas Aji)";
         infoBox.innerHTML = `
-          <p class="font-bold">💳 Transfer E-Wallet Direct</p>
-          <p>DANA / OVO / GoPay: <strong>${ewalletNumber}</strong></p>
+          <p class="font-bold">💳 E-Wallet</p>
+          <p>DANA / OVO / GoPay/ ShopeePay: <strong>${ewalletNumber}</strong></p>
+          <p2>PENTING: Screenshot dan jangan lupa untuk mengirimkan foto screenshot bukti transfer di chat WhatsApp bersama pesan ini!</p2>.   
         `;
       } else if (method === "COD") {
         infoBox.innerHTML = `
