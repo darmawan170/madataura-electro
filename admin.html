@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard - Toko Mas Aji</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 font-sans text-gray-800">
+
+  <!-- NAVBAR ADMIN -->
+  <header class="bg-indigo-900 text-white shadow-md sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center">
+      <div class="flex items-center gap-2">
+        <span class="text-2xl">⚙️</span>
+        <h1 class="text-xl font-bold tracking-wide">Admin Panel Toko Mas Aji</h1>
+      </div>
+      <a href="index.html" target="_blank" class="bg-indigo-700 hover:bg-indigo-600 text-white text-xs font-semibold px-3 py-2 rounded-lg transition flex items-center gap-1">
+        🌐 Buka Toko Utama ↗
+      </a>
+    </div>
+  </header>
+
+  <div class="max-w-6xl mx-auto px-4 py-6 grid grid-cols-1 md:grid-cols-4 gap-6">
+
+    <!-- SIDEBAR NAVIGASI -->
+    <aside class="md:col-span-1 space-y-2">
+      <button onclick="switchTab('products')" id="tab-btn-products" class="w-full text-left bg-indigo-600 text-white font-semibold py-3 px-4 rounded-xl shadow-sm transition flex items-center gap-2">
+        📦 Kelola Produk
+      </button>
+      <button onclick="switchTab('vouchers')" id="tab-btn-vouchers" class="w-full text-left bg-white text-gray-700 hover:bg-gray-50 font-semibold py-3 px-4 rounded-xl shadow-sm transition flex items-center gap-2">
+        🎟️ Kelola Voucher Diskon
+      </button>
+      <button onclick="switchTab('settings')" id="tab-btn-settings" class="w-full text-left bg-white text-gray-700 hover:bg-gray-50 font-semibold py-3 px-4 rounded-xl shadow-sm transition flex items-center gap-2">
+        ⚙️ Pengaturan Toko
+      </button>
+    </aside>
+
+    <!-- KONTEN UTAMA -->
+    <main class="md:col-span-3 space-y-6">
+
+      <!-- TAB 1: KELOLA PRODUK -->
+      <section id="tab-products" class="space-y-4">
+        <div class="bg-white p-5 rounded-2xl shadow-sm border flex justify-between items-center">
+          <div>
+            <h2 class="text-lg font-bold text-gray-800">Daftar Produk Toko</h2>
+            <p class="text-xs text-gray-500">Kelola katalog barang yang tampil di toko online Anda.</p>
+          </div>
+          <button onclick="openAddProductModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-4 rounded-xl text-xs transition flex items-center gap-1 shadow-md">
+            + Tambah Produk Baru
+          </button>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="bg-gray-50 border-b text-xs font-bold text-gray-600 uppercase">
+                <tr>
+                  <th class="p-4">Gambar</th>
+                  <th class="p-4">Nama Produk</th>
+                  <th class="p-4">Kategori</th>
+                  <th class="p-4">Harga</th>
+                  <th class="p-4 text-center">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="admin-product-table" class="divide-y text-xs">
+                <!-- Dirender via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: KELOLA VOUCHER -->
+      <section id="tab-vouchers" class="hidden space-y-4">
+        <div class="bg-white p-5 rounded-2xl shadow-sm border flex justify-between items-center">
+          <div>
+            <h2 class="text-lg font-bold text-gray-800">Daftar Voucher Diskon</h2>
+            <p class="text-xs text-gray-500">Buat, hapus, atau atur visibilitas voucher di web toko.</p>
+          </div>
+          <button onclick="openAddVoucherModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-4 rounded-xl text-xs transition flex items-center gap-1 shadow-md">
+            + Buat Voucher Baru
+          </button>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="bg-gray-50 border-b text-xs font-bold text-gray-600 uppercase">
+                <tr>
+                  <th class="p-4">Kode Voucher</th>
+                  <th class="p-4">Tipe Diskon</th>
+                  <th class="p-4">Nilai Potongan</th>
+                  <th class="p-4">Min. Belanja</th>
+                  <th class="p-4">Tampil di Toko?</th>
+                  <th class="p-4 text-center">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="admin-voucher-table" class="divide-y text-xs">
+                <!-- Dirender via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: PENGATURAN TOKO -->
+      <section id="tab-settings" class="hidden space-y-4">
+        <div class="bg-white p-6 rounded-2xl shadow-sm border space-y-4">
+          <h2 class="text-lg font-bold text-gray-800 border-b pb-3">Pengaturan Toko & Kontak</h2>
+
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Nomor WhatsApp Admin (Awali dengan 62)</label>
+            <input type="text" id="setting-wa" class="w-full border rounded-xl p-2.5 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Contoh: 6281234567890">
+            <p class="text-[11px] text-gray-400 mt-1">Nomor ini yang akan menerima rincian order dari pembeli.</p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Nomor E-Wallet (DANA / OVO / GoPay)</label>
+            <input type="text" id="setting-ewallet" class="w-full border rounded-xl p-2.5 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Contoh: 0812-3456-7890 (a.n Mas Aji)">
+          </div>
+
+          <button onclick="saveSettings()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 px-6 rounded-xl text-xs shadow-md transition">
+            💾 Simpan Pengaturan Toko
+          </button>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- MODAL FORM PRODUK -->
+  <div id="product-modal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-lg rounded-2xl overflow-hidden shadow-2xl p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center border-b pb-3">
+        <h3 id="modal-title" class="text-base font-bold text-gray-800">Tambah Produk Baru</h3>
+        <button onclick="closeProductModal()" class="text-gray-400 hover:text-gray-600 font-bold text-xl">&times;</button>
+      </div>
+
+      <input type="hidden" id="prod-id">
+
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-semibold text-gray-600 mb-1">Nama Produk *</label>
+          <input type="text" id="prod-name" class="w-full border rounded-lg p-2 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Contoh: Lampu BiLED Projie 2.5 Inch">
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-gray-600 mb-1">Harga (Rp) *</label>
+            <input type="number" id="prod-price" class="w-full border rounded-lg p-2 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="350000">
+          </div>
+          <div>
+            <label class="block font-semibold text-gray-600 mb-1">Kategori *</label>
+            <input type="text" id="prod-category" class="w-full border rounded-lg p-2 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Aksesoris Motor">
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-semibold text-gray-600 mb-1">URL Gambar Produk *</label>
+          <input type="text" id="prod-image" class="w-full border rounded-lg p-2 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="https://images.unsplash.com/...">
+        </div>
+
+        <div>
+          <label class="block font-semibold text-gray-600 mb-1">Deskripsi Produk</label>
+          <textarea id="prod-desc" rows="3" class="w-full border rounded-lg p-2 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Penjelasan rinci mengenai produk..."></textarea>
+        </div>
+
+        <div>
+          <label class="block font-semibold text-gray-600 mb-1">Spesifikasi Singkat</label>
+          <input type="text" id="prod-specs" class="w-full border rounded-lg p-2 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Ukuran: 2.5 Inch | Daya: 45W | DC 12V">
+        </div>
+      </div>
+
+      <div class="flex gap-2 pt-2">
+        <button onclick="closeProductModal()" class="flex-1 border py-2.5 rounded-xl text-xs font-semibold text-gray-600 hover:bg-gray-50 transition">Batal</button>
+        <button onclick="saveProduct()" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white py-2.5 rounded-xl text-xs font-semibold shadow-md transition">Simpan Produk</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL FORM VOUCHER -->
+  <div id="voucher-modal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl overflow-hidden shadow-2xl p-6 space-y-4">
+      <div class="flex justify-between items-center border-b pb-3">
+        <h3 class="text-base font-bold text-gray-800">Buat Voucher Diskon Baru</h3>
+        <button onclick="closeVoucherModal()" class="text-gray-400 hover:text-gray-600 font-bold text-xl">&times;</button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-semibold text-gray-600 mb-1">Kode Voucher (Gunakan Huruf Kapital Tanpa Spasi) *</label>
+          <input type="text" id="vouch-code" class="w-full border rounded-lg p-2 focus:ring-2 focus:ring-indigo-500 outline-none uppercase font-bold" placeholder="Contoh: ONGKIRMOJOKERTO">
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-gray-600 mb-1">Target Diskon *</label>
+            <select id="vouch-target" class="w-full border rounded-lg p-2 focus:ring-2 focus:ring-indigo-500 outline-none">
+              <option value="ongkir">Diskon Ongkir</option>
+              <option value="product">Diskon Produk</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-gray-600 mb-1">Jenis Potongan *</label>
+            <select id="vouch-type" class="w-full border rounded-lg p-2 focus:ring-2 focus:ring-indigo-500 outline-none">
+              <option value="fixed">Nominal (Rp)</option>
+              <option value="percent">Persentase (%)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-gray-600 mb-1">Nilai Potongan *</label>
+            <input type="number" id="vouch-value" class="w-full border rounded-lg p-2 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="10000 atau 10">
+          </div>
+          <div>
+            <label class="block font-semibold text-gray-600 mb-1">Min. Belanja (Rp)</label>
+            <input type="number" id="vouch-min" class="w-full border rounded-lg p-2 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="0 jika tanpa min.">
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 pt-2">
+          <input type="checkbox" id="vouch-visible" checked class="w-4 h-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500">
+          <label for="vouch-visible" class="font-semibold text-gray-700">Tampilkan voucher ini di halaman depan web toko</label>
+        </div>
+      </div>
+
+      <div class="flex gap-2 pt-2">
+        <button onclick="closeVoucherModal()" class="flex-1 border py-2.5 rounded-xl text-xs font-semibold text-gray-600 hover:bg-gray-50 transition">Batal</button>
+        <button onclick="saveVoucher()" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white py-2.5 rounded-xl text-xs font-semibold shadow-md transition">Simpan Voucher</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JAVASCRIPT LOGIC DASHBOARD -->
+  <script>
+    // DATA DEFAULT PRODUK
+    const defaultProducts = [
+      { id: 1, name: "Lampu BiLED Projie 2.5 Inch", price: 350000, category: "Aksesoris Motor", image: "https://images.unsplash.com/photo-1558981403-c5f9899a28bc?w=400&auto=format&fit=crop&q=80", description: "Lampu projector LED mobil/motor dengan cahaya yang terang dan fokus.", specs: "Ukuran: 2.5 Inch | Daya: 45W/55W | DC 12V" },
+      { id: 2, name: "Paket Saklar & Relay Set", price: 85000, category: "Kelistrikan", image: "https://images.unsplash.com/photo-1518770660439-4636190af475?w=400&auto=format&fit=crop&q=80", description: "Paket relay set lengkap dengan sekring pengaman dan saklar.", specs: "Relay 4 Kaki 12V 40A | Fuse" },
+      { id: 3, name: "Bracket Stang Universal", price: 45000, category: "Bracket & Holder", image: "https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=400&auto=format&fit=crop&q=80", description: "Bracket dudukan tambahan multifungsi untuk stang motor.", specs: "Bahan: Aluminium CNC Alloy | Lubang 22mm" },
+      { id: 4, name: "Voltmeter Digital DC 12V", price: 25000, category: "Indikator", image: "https://images.unsplash.com/photo-1563770660941-20978e870e26?w=400&auto=format&fit=crop&q=80", description: "Alat pengukur tegangan aki kendaraan secara digital.", specs: "DC 4.5V - 30V | Waterproof" }
+    ];
+
+    // DATA DEFAULT VOUCHER
+    const defaultVouchers = [
+      { id: 1, code: "ONGKIRBEBAS", target: "ongkir", type: "fixed", value: 10000, minPurchase: 50000, isVisible: true },
+      { id: 2, code: "DISON10K", target: "product", type: "fixed", value: 10000, minPurchase: 100000, isVisible: true },
+      { id: 3, code: "DISKON5PERSEN", target: "product", type: "percent", value: 5, minPurchase: 0, isVisible: false }
+    ];
+
+    let products = JSON.parse(localStorage.getItem("admin_products")) || defaultProducts;
+    let vouchers = JSON.parse(localStorage.getItem("admin_vouchers")) || defaultVouchers;
+
+    window.onload = function() {
+      if(!localStorage.getItem("admin_products")) {
+        localStorage.setItem("admin_products", JSON.stringify(defaultProducts));
+      }
+      if(!localStorage.getItem("admin_vouchers")) {
+        localStorage.setItem("admin_vouchers", JSON.stringify(defaultVouchers));
+      }
+      renderAdminProducts();
+      renderAdminVouchers();
+      loadSettings();
+    };
+
+    // RENDER PRODUK
+    function renderAdminProducts() {
+      const tableBody = document.getElementById("admin-product-table");
+      if(products.length === 0) {
+        tableBody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-gray-400">Belum ada produk. Klik "+ Tambah Produk Baru".</td></tr>`;
+        return;
+      }
+
+      tableBody.innerHTML = products.map(p => `
+        <tr class="hover:bg-gray-50 transition">
+          <td class="p-3">
+            <img src="${p.image}" class="w-12 h-12 object-cover rounded-lg border">
+          </td>
+          <td class="p-3 font-semibold text-gray-800">${p.name}</td>
+          <td class="p-3"><span class="bg-gray-100 text-gray-600 px-2 py-0.5 rounded text-[11px]">${p.category}</span></td>
+          <td class="p-3 font-bold text-blue-600">Rp ${Number(p.price).toLocaleString('id-ID')}</td>
+          <td class="p-3 text-center">
+            <div class="flex justify-center gap-2">
+              <button onclick="editProduct(${p.id})" class="bg-amber-500 hover:bg-amber-600 text-white px-2.5 py-1 rounded-md transition font-semibold">Edit</button>
+              <button onclick="deleteProduct(${p.id})" class="bg-red-500 hover:bg-red-600 text-white px-2.5 py-1 rounded-md transition font-semibold">Hapus</button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // RENDER VOUCHER
+    function renderAdminVouchers() {
+      const tableBody = document.getElementById("admin-voucher-table");
+      if(vouchers.length === 0) {
+        tableBody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-gray-400">Belum ada voucher. Klik "+ Buat Voucher Baru".</td></tr>`;
+        return;
+      }
+
+      tableBody.innerHTML = vouchers.map(v => {
+        const valText = v.type === 'fixed' ? `Rp ${Number(v.value).toLocaleString('id-ID')}` : `${v.value}%`;
+        const targetText = v.target === 'ongkir' ? '🚚 Ongkir' : '🛍️ Produk';
+        const visibleBadge = v.isVisible 
+          ? `<span class="bg-emerald-100 text-emerald-700 font-bold px-2 py-0.5 rounded text-[10px]">Tampil di Toko</span>`
+          : `<span class="bg-gray-100 text-gray-500 font-semibold px-2 py-0.5 rounded text-[10px]">Disembunyikan</span>`;
+        const toggleBtnText = v.isVisible ? 'Sembunyikan' : 'Tampilkan';
+
+        return `
+          <tr class="hover:bg-gray-50 transition">
+            <td class="p-3 font-bold text-indigo-700 tracking-wider">${v.code}</td>
+            <td class="p-3 font-medium">${targetText}</td>
+            <td class="p-3 font-bold text-emerald-600">${valText}</td>
+            <td class="p-3 text-gray-600">Rp ${Number(v.minPurchase || 0).toLocaleString('id-ID')}</td>
+            <td class="p-3">${visibleBadge}</td>
+            <td class="p-3 text-center">
+              <div class="flex justify-center gap-1.5">
+                <button onclick="toggleVoucherVisibility(${v.id})" class="bg-blue-500 hover:bg-blue-600 text-white px-2 py-1 rounded-md transition font-semibold text-[11px]">${toggleBtnText}</button>
+                <button onclick="deleteVoucher(${v.id})" class="bg-red-500 hover:bg-red-600 text-white px-2 py-1 rounded-md transition font-semibold text-[11px]">Hapus</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // HANDLER MODAL PRODUK
+    function openAddProductModal() {
+      document.getElementById("modal-title").innerText = "Tambah Produk Baru";
+      document.getElementById("prod-id").value = "";
+      document.getElementById("prod-name").value = "";
+      document.getElementById("prod-price").value = "";
+      document.getElementById("prod-category").value = "";
+      document.getElementById("prod-image").value = "";
+      document.getElementById("prod-desc").value = "";
+      document.getElementById("prod-specs").value = "";
+      document.getElementById("product-modal").classList.remove("hidden");
+    }
+
+    function editProduct(id) {
+      const p = products.find(item => item.id === id);
+      if(!p) return;
+
+      document.getElementById("modal-title").innerText = "Edit Produk";
+      document.getElementById("prod-id").value = p.id;
+      document.getElementById("prod-name").value = p.name;
+      document.getElementById("prod-price").value = p.price;
+      document.getElementById("prod-category").value = p.category;
+      document.getElementById("prod-image").value = p.image;
+      document.getElementById("prod-desc").value = p.description || "";
+      document.getElementById("prod-specs").value = p.specs || "";
+      document.getElementById("product-modal").classList.remove("hidden");
+    }
+
+    function closeProductModal() {
+      document.getElementById("product-modal").classList.add("hidden");
+    }
+
+    function saveProduct() {
+      const id = document.getElementById("prod-id").value;
+      const name = document.getElementById("prod-name").value.trim();
+      const price = Number(document.getElementById("prod-price").value);
+      const category = document.getElementById("prod-category").value.trim();
+      const image = document.getElementById("prod-image").value.trim();
+      const description = document.getElementById("prod-desc").value.trim();
+      const specs = document.getElementById("prod-specs").value.trim();
+
+      if(!name || !price || !category || !image) {
+        alert("Nama, Harga, Kategori, dan URL Gambar wajib diisi!");
+        return;
+      }
+
+      if(id) {
+        const index = products.findIndex(p => p.id == id);
+        if(index !== -1) {
+          products[index] = { id: Number(id), name, price, category, image, description, specs };
+        }
+      } else {
+        const newId = products.length > 0 ? Math.max(...products.map(p => p.id)) + 1 : 1;
+        products.push({ id: newId, name, price, category, image, description, specs });
+      }
+
+      localStorage.setItem("admin_products", JSON.stringify(products));
+      renderAdminProducts();
+      closeProductModal();
+      alert("Produk berhasil disimpan!");
+    }
+
+    function deleteProduct(id) {
+      if(confirm("Apakah Anda yakin ingin menghapus produk ini?")) {
+        products = products.filter(p => p.id !== id);
+        localStorage.setItem("admin_products", JSON.stringify(products));
+        renderAdminProducts();
+      }
+    }
+
+    // HANDLER MODAL VOUCHER
+    function openAddVoucherModal() {
+      document.getElementById("vouch-code").value = "";
+      document.getElementById("vouch-value").value = "";
+      document.getElementById("vouch-min").value = "";
+      document.getElementById("vouch-visible").checked = true;
+      document.getElementById("voucher-modal").classList.remove("hidden");
+    }
+
+    function closeVoucherModal() {
+      document.getElementById("voucher-modal").classList.add("hidden");
+    }
+
+    function saveVoucher() {
+      const code = document.getElementById("vouch-code").value.trim().toUpperCase();
+      const target = document.getElementById("vouch-target").value;
+      const type = document.getElementById("vouch-type").value;
+      const value = Number(document.getElementById("vouch-value").value);
+      const minPurchase = Number(document.getElementById("vouch-min").value) || 0;
+      const isVisible = document.getElementById("vouch-visible").checked;
+
+      if(!code || value <= 0) {
+        alert("Kode Voucher dan Nilai Potongan harus diisi dengan benar!");
+        return;
+      }
+
+      // Cek apakah kode sudah ada
+      const existing = vouchers.find(v => v.code === code);
+      if(existing) {
+        alert("Kode voucher tersebut sudah pernah dibuat! Silakan gunakan kode lain.");
+        return;
+      }
+
+      const newId = vouchers.length > 0 ? Math.max(...vouchers.map(v => v.id)) + 1 : 1;
+      vouchers.push({ id: newId, code, target, type, value, minPurchase, isVisible });
+
+      localStorage.setItem("admin_vouchers", JSON.stringify(vouchers));
+      renderAdminVouchers();
+      closeVoucherModal();
+      alert("Voucher berhasil dibuat!");
+    }
+
+    function toggleVoucherVisibility(id) {
+      const v = vouchers.find(item => item.id === id);
+      if(v) {
+        v.isVisible = !v.isVisible;
+        localStorage.setItem("admin_vouchers", JSON.stringify(vouchers));
+        renderAdminVouchers();
+      }
+    }
+
+    function deleteVoucher(id) {
+      if(confirm("Apakah Anda yakin ingin menghapus voucher ini?")) {
+        vouchers = vouchers.filter(v => v.id !== id);
+        localStorage.setItem("admin_vouchers", JSON.stringify(vouchers));
+        renderAdminVouchers();
+      }
+    }
+
+    // PENGATURAN TOKO
+    function loadSettings() {
+      document.getElementById("setting-wa").value = localStorage.getItem("admin_wa") || "6281234567890";
+      document.getElementById("setting-ewallet").value = localStorage.getItem("admin_ewallet") || "0812-3456-7890 (a.n Toko Mas Aji)";
+    }
+
+    function saveSettings() {
+      const wa = document.getElementById("setting-wa").value.trim();
+      const ewallet = document.getElementById("setting-ewallet").value.trim();
+
+      if(!wa) {
+        alert("Nomor WhatsApp Admin tidak boleh kosong!");
+        return;
+      }
+
+      localStorage.setItem("admin_wa", wa);
+      localStorage.setItem("admin_ewallet", ewallet);
+      alert("Pengaturan toko berhasil diperbarui!");
+    }
+
+    // TABS NAVIGASI
+    function switchTab(tab) {
+      const tabProducts = document.getElementById("tab-products");
+      const tabVouchers = document.getElementById("tab-vouchers");
+      const tabSettings = document.getElementById("tab-settings");
+
+      const btnProducts = document.getElementById("tab-btn-products");
+      const btnVouchers = document.getElementById("tab-btn-vouchers");
+      const btnSettings = document.getElementById("tab-btn-settings");
+
+      tabProducts.classList.add("hidden");
+      tabVouchers.classList.add("hidden");
+      tabSettings.classList.add("hidden");
+
+      btnProducts.className = "w-full text-left bg-white text-gray-700 hover:bg-gray-50 font-semibold py-3 px-4 rounded-xl shadow-sm transition flex items-center gap-2";
+      btnVouchers.className = "w-full text-left bg-white text-gray-700 hover:bg-gray-50 font-semibold py-3 px-4 rounded-xl shadow-sm transition flex items-center gap-2";
+      btnSettings.className = "w-full text-left bg-white text-gray-700 hover:bg-gray-50 font-semibold py-3 px-4 rounded-xl shadow-sm transition flex items-center gap-2";
+
+      if(tab === 'products') {
+        tabProducts.classList.remove("hidden");
+        btnProducts.className = "w-full text-left bg-indigo-600 text-white font-semibold py-3 px-4 rounded-xl shadow-sm transition flex items-center gap-2";
+      } else if(tab === 'vouchers') {
+        tabVouchers.classList.remove("hidden");
+        btnVouchers.className = "w-full text-left bg-indigo-600 text-white font-semibold py-3 px-4 rounded-xl shadow-sm transition flex items-center gap-2";
+      } else {
+        tabSettings.classList.remove("hidden");
+        btnSettings.className = "w-full text-left bg-indigo-600 text-white font-semibold py-3 px-4 rounded-xl shadow-sm transition flex items-center gap-2";
+      }
+    }
+  </script>
+</body>
+</html>
