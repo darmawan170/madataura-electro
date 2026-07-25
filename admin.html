@@ -52,7 +52,7 @@
                 <tr>
                   <th class="p-4">Foto Utama</th>
                   <th class="p-4">Nama Produk</th>
-                  <th class="p-4">Jumlah Media</th>
+                  <th class="p-4">Terjual</th>
                   <th class="p-4">Status Stok</th>
                   <th class="p-4">Harga</th>
                   <th class="p-4 text-center">Aksi</th>
@@ -234,7 +234,7 @@
   </div>
 
   <script>
-      const BIN_ID = '6a63a516f5f4af5e29bc87e2';
+  const BIN_ID = '6a63a516f5f4af5e29bc87e2';
   const API_KEY = '$2a$10$DlG5N94jOox81XnsTPMRY.kETDwQaJLGuHWbOVmKiid9KS4aNzfJK';
   const BIN_URL = `https://api.jsonbin.io/v3/b/${BIN_ID}`;
 
@@ -243,7 +243,6 @@
   let storeSettings = { wa: "", ewallet: "" };
   let storeData = {};
 
-  // 1. MENGAMBIL DATA DARI SERVER (ONLINE)
   window.onload = async function() {
     document.getElementById("admin-product-table").innerHTML = `<tr><td colspan="6" class="p-6 text-center font-bold text-blue-600">⏳ Sedang mengambil data dari server...</td></tr>`;
     
@@ -266,7 +265,6 @@
     }
   };
 
-  // 2. MENYIMPAN DATA KE SERVER (ONLINE)
   async function saveDataToServer() {
     storeData = { products, vouchers, settings: storeSettings };
     try {
@@ -283,7 +281,6 @@
     }
   }
 
-  // LOGIKA PRODUK
   function renderAdminProducts() {
     const tableBody = document.getElementById("admin-product-table");
     if(products.length === 0) {
@@ -296,8 +293,7 @@
         ? `<span class="bg-amber-100 text-amber-800 font-bold px-2 py-0.5 rounded text-[10px]">⏳ PO (${p.poDays} Hari)</span>`
         : `<span class="bg-emerald-100 text-emerald-700 font-semibold px-2 py-0.5 rounded text-[10px]">⚡ Ready Stock</span>`;
 
-      const imgCount = (p.images && p.images.length > 0) ? p.images.length : (p.image ? 1 : 0);
-      const vidCount = (p.videos && p.videos.length > 0) ? p.videos.length : 0;
+      const soldCount = p.sold || 0;
       const mainImg = (p.images && p.images.length > 0) ? p.images[0] : (p.image || '');
 
       return `
@@ -307,10 +303,7 @@
             <p class="font-semibold text-gray-800">${p.name}</p>
             <span class="text-[10px] text-gray-400">${p.category}</span>
           </td>
-          <td class="p-3">
-            <span class="bg-blue-50 text-blue-700 font-bold px-2 py-0.5 rounded text-[10px]">🖼️ ${imgCount} Foto</span>
-            ${vidCount > 0 ? `<span class="bg-purple-50 text-purple-700 font-bold px-2 py-0.5 rounded text-[10px] ml-1">🎥 ${vidCount} Video</span>` : ''}
-          </td>
+          <td class="p-3 font-bold text-indigo-600">🔥 Terjual ${soldCount}</td>
           <td class="p-3">${poBadge}</td>
           <td class="p-3 font-bold text-blue-600">Rp ${Number(p.price).toLocaleString('id-ID')}</td>
           <td class="p-3 text-center">
@@ -384,16 +377,19 @@
 
     if(id) {
       const index = products.findIndex(p => p.id === Number(id));
-      if(index !== -1) products[index] = { id: Number(id), name, price, category, image: images[0], images, videos, isPreOrder, poDays, description, specs };
+      if(index !== -1) {
+        products[index] = { 
+          ...products[index],
+          id: Number(id), name, price, category, image: images[0], images, videos, isPreOrder, poDays, description, specs 
+        };
+      }
     } else {
       const newId = products.length > 0 ? Math.max(...products.map(p => p.id)) + 1 : 1;
-      products.push({ id: newId, name, price, category, image: images[0], images, videos, isPreOrder, poDays, description, specs });
+      products.push({ id: newId, name, price, category, image: images[0], images, videos, isPreOrder, poDays, description, specs, sold: 0 });
     }
 
     renderAdminProducts();
     closeProductModal();
-    
-    // Simpan ke online
     await saveDataToServer();
     alert("Produk berhasil disimpan ke server!");
   }
@@ -406,7 +402,6 @@
     }
   }
 
-  // LOGIKA VOUCHER
   function renderAdminVouchers() {
     const tableBody = document.getElementById("admin-voucher-table");
     if(vouchers.length === 0) {
@@ -483,7 +478,6 @@
     }
   }
 
-  // LOGIKA SETTINGS PENGATURAN TOKO
   function loadSettings() {
     document.getElementById("setting-wa").value = storeSettings.wa || "";
     document.getElementById("setting-ewallet").value = storeSettings.ewallet || "";
@@ -500,7 +494,6 @@
     alert("Pengaturan toko berhasil diperbarui ke server!");
   }
 
-  // TAB SWITCHER
   function switchTab(tab) {
     ["products", "vouchers", "settings"].forEach(t => {
       document.getElementById(`tab-${t}`).classList.add("hidden");
@@ -509,7 +502,6 @@
     document.getElementById(`tab-${tab}`).classList.remove("hidden");
     document.getElementById(`tab-btn-${tab}`).className = "w-full text-left bg-indigo-600 text-white font-semibold py-3 px-4 rounded-xl shadow-sm transition flex items-center gap-2";
   }
-
   </script>
 </body>
 </html>

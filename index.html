@@ -59,7 +59,7 @@
   <section class="max-w-4xl mx-auto px-4 mt-6 space-y-4">
     <div class="bg-gradient-to-r from-blue-600 to-indigo-600 rounded-2xl p-6 text-white shadow-md">
       <h2 class="text-2xl font-bold mb-1">Selamat Datang di Toko Madataura Electro!👋</h2>
-      <p class="text-blue-100 text-sm">Selamat berbelanja.</p>
+      <p class="text-blue-100 text-sm">Silakan pilih produk dan kategori di bawah.</p>
     </div>
     <div id="voucher-banner-box" class="hidden bg-amber-50 border border-amber-200 p-4 rounded-2xl shadow-sm">
       <div class="flex items-center gap-2 mb-2">
@@ -70,9 +70,40 @@
     </div>
   </section>
 
-  <main class="max-w-4xl mx-auto px-4 mt-8">
-    <h3 class="text-lg font-bold mb-4">Daftar Produk</h3>
-    <div id="product-list" class="grid grid-cols-2 md:grid-cols-3 gap-4"></div>
+  <!-- NAVIGASI / MENU PRODUK -->
+  <main class="max-w-4xl mx-auto px-4 mt-8 space-y-6">
+    <div class="bg-white p-4 rounded-2xl shadow-sm border space-y-3">
+      <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider">Navigasi Toko</h3>
+      <div class="flex flex-wrap gap-2">
+        <button onclick="switchProductFilter('all')" id="filter-btn-all" class="bg-blue-600 text-white font-semibold px-4 py-2 rounded-xl text-xs transition shadow-sm">
+          📦 1. Semua Produk
+        </button>
+        <button onclick="switchProductFilter('best')" id="filter-btn-best" class="bg-gray-100 text-gray-700 hover:bg-gray-200 font-semibold px-4 py-2 rounded-xl text-xs transition">
+          🔥 2. Terlaris
+        </button>
+        <button onclick="switchProductFilter('latest')" id="filter-btn-latest" class="bg-gray-100 text-gray-700 hover:bg-gray-200 font-semibold px-4 py-2 rounded-xl text-xs transition">
+          ✨ 3. Terbaru
+        </button>
+        <button onclick="switchProductFilter('categories')" id="filter-btn-categories" class="bg-gray-100 text-gray-700 hover:bg-gray-200 font-semibold px-4 py-2 rounded-xl text-xs transition">
+          📂 4. Kategori
+        </button>
+      </div>
+
+      <!-- KONTINIER SUB-MENU KATEGORI -->
+      <div id="category-container" class="hidden pt-3 border-t flex flex-wrap gap-2 items-center">
+        <span class="text-xs font-bold text-gray-500 mr-1">Pilih Kategori:</span>
+        <div id="category-list-badges" class="flex flex-wrap gap-2"></div>
+      </div>
+    </div>
+
+    <!-- JUDUL SECTION & DAFTAR PRODUK -->
+    <div>
+      <div class="flex justify-between items-center mb-4">
+        <h3 id="section-title" class="text-lg font-bold text-gray-800">Semua Produk</h3>
+        <span id="active-category-indicator" class="text-xs font-bold text-blue-600 bg-blue-50 px-3 py-1 rounded-full hidden"></span>
+      </div>
+      <div id="product-list" class="grid grid-cols-2 md:grid-cols-3 gap-4"></div>
+    </div>
   </main>
 
   <!-- MODAL LOGIN -->
@@ -289,12 +320,14 @@
     </div>
   </div>
 
-  <script>  const BIN_ID = '6a63a516f5f4af5e29bc87e2';
+  <script>
+  const BIN_ID = '6a63a516f5f4af5e29bc87e2';
   const API_KEY = '$2a$10$DlG5N94jOox81XnsTPMRY.kETDwQaJLGuHWbOVmKiid9KS4aNzfJK';
   const BIN_URL = `https://api.jsonbin.io/v3/b/${BIN_ID}`;
 
   let products = [];
   let vouchers = [];
+  let storeData = {};
   let NOMOR_WHATSAPP = "";
   let NOMOR_EWALLET = "";
 
@@ -305,16 +338,18 @@
   let currentDetailMedia = [];
   let currentMediaIndex = 0;
 
+  let activeFilter = 'all';
+  let selectedCategory = null;
+
   window.onload = async function() {
     document.getElementById("product-list").innerHTML = `<p class="col-span-2 md:col-span-3 text-center text-gray-500 font-bold py-10">⏳ Memuat produk dari server...</p>`;
     
-    // MENGAMBIL DATA DARI SERVER (ONLINE)
     try {
       const response = await fetch(BIN_URL, {
         headers: { 'X-Master-Key': API_KEY }
       });
       const data = await response.json();
-      const storeData = data.record;
+      storeData = data.record;
       
       products = storeData.products || [];
       vouchers = storeData.vouchers || [];
@@ -329,14 +364,113 @@
     }
   };
 
-  function renderProducts() {
-    const container = document.getElementById("product-list");
-    if(products.length === 0) {
-      container.innerHTML = `<p class="col-span-2 md:col-span-3 text-center text-gray-500 py-10">Toko saat ini belum menambahkan produk.</p>`;
+  async function updateSalesToServer() {
+    storeData = { products, vouchers, settings: { wa: NOMOR_WHATSAPP, ewallet: NOMOR_EWALLET } };
+    try {
+      await fetch(BIN_URL, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Master-Key': API_KEY
+        },
+        body: JSON.stringify(storeData)
+      });
+    } catch (error) {
+      console.error("Gagal memperbarui data penjualan ke server.");
+    }
+  }
+
+  function switchProductFilter(filterType) {
+    activeFilter = filterType;
+    
+    ['all', 'best', 'latest', 'categories'].forEach(f => {
+      const btn = document.getElementById(`filter-btn-${f}`);
+      if (f === filterType) {
+        btn.className = "bg-blue-600 text-white font-semibold px-4 py-2 rounded-xl text-xs transition shadow-sm";
+      } else {
+        btn.className = "bg-gray-100 text-gray-700 hover:bg-gray-200 font-semibold px-4 py-2 rounded-xl text-xs transition";
+      }
+    });
+
+    const catContainer = document.getElementById("category-container");
+    const indicator = document.getElementById("active-category-indicator");
+
+    if (filterType === 'categories') {
+      catContainer.classList.remove("hidden");
+      renderCategoryBadges();
+      if (!selectedCategory && products.length > 0) {
+        const uniqueCategories = [...new Set(products.map(p => p.category))];
+        if (uniqueCategories.length > 0) selectCategory(uniqueCategories[0]);
+      }
+    } else {
+      catContainer.classList.add("hidden");
+      selectedCategory = null;
+      indicator.classList.add("hidden");
+      renderProducts();
+    }
+  }
+
+  function renderCategoryBadges() {
+    const badgesBox = document.getElementById("category-list-badges");
+    const uniqueCategories = [...new Set(products.map(p => p.category))];
+
+    if (uniqueCategories.length === 0) {
+      badgesBox.innerHTML = `<span class="text-xs text-gray-400">Belum ada kategori produk.</span>`;
       return;
     }
 
-    container.innerHTML = products.map(p => {
+    badgesBox.innerHTML = uniqueCategories.map(cat => {
+      const isSelected = selectedCategory === cat;
+      const className = isSelected 
+        ? "bg-indigo-600 text-white font-bold px-3 py-1.5 rounded-lg text-xs shadow-sm transition"
+        : "bg-white border text-gray-700 hover:bg-gray-50 font-semibold px-3 py-1.5 rounded-lg text-xs transition";
+      
+      return `<button onclick="selectCategory('${cat}')" class="${className}">${cat}</button>`;
+    }).join('');
+  }
+
+  function selectCategory(categoryName) {
+    selectedCategory = categoryName;
+    renderCategoryBadges();
+    renderProducts();
+  }
+
+  function renderProducts() {
+    const container = document.getElementById("product-list");
+    const titleEl = document.getElementById("section-title");
+    const indicator = document.getElementById("active-category-indicator");
+
+    let filteredProducts = [...products];
+
+    if (activeFilter === 'all') {
+      titleEl.innerText = "Semua Produk";
+      indicator.classList.add("hidden");
+    } else if (activeFilter === 'best') {
+      titleEl.innerText = "Produk Terlaris";
+      indicator.classList.add("hidden");
+      // Urutkan otomatis berdasarkan jumlah terjual (sold) terbanyak
+      filteredProducts.sort((a, b) => (b.sold || 0) - (a.sold || 0));
+    } else if (activeFilter === 'latest') {
+      titleEl.innerText = "Produk Terbaru";
+      indicator.classList.add("hidden");
+      filteredProducts.sort((a, b) => b.id - a.id);
+    } else if (activeFilter === 'categories') {
+      titleEl.innerText = "Kategori Produk";
+      if (selectedCategory) {
+        filteredProducts = products.filter(p => p.category === selectedCategory);
+        indicator.innerText = `Kategori: ${selectedCategory}`;
+        indicator.classList.remove("hidden");
+      } else {
+        filteredProducts = [];
+      }
+    }
+
+    if (filteredProducts.length === 0) {
+      container.innerHTML = `<p class="col-span-2 md:col-span-3 text-center text-gray-400 py-10 text-xs">Belum ada produk dalam pilihan ini.</p>`;
+      return;
+    }
+
+    container.innerHTML = filteredProducts.map(p => {
       const poTag = p.isPreOrder 
         ? `<span class="text-[10px] bg-amber-100 text-amber-800 font-bold px-2 py-0.5 rounded">PO ${p.poDays} Hari</span>`
         : `<span class="text-[10px] bg-emerald-50 text-emerald-600 font-bold px-2 py-0.5 rounded">Ready Stock</span>`;
@@ -344,6 +478,7 @@
       const mainImg = (p.images && p.images.length > 0) ? p.images[0] : (p.image || '');
       const totalMedia = ((p.images ? p.images.length : 1) + (p.videos ? p.videos.length : 0));
       const mediaBadge = totalMedia > 1 ? `<span class="absolute bottom-2 right-2 bg-black/60 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">🖼️ ${totalMedia} Media</span>` : '';
+      const soldInfo = (p.sold && p.sold > 0) ? `<span class="text-[10px] text-gray-500 font-semibold">Terjual ${p.sold}</span>` : '';
 
       return `
         <div class="bg-white rounded-xl shadow-sm border p-3 flex flex-col justify-between overflow-hidden">
@@ -357,7 +492,10 @@
               ${poTag}
             </div>
             <h4 onclick="openDetailModal(${p.id})" class="font-semibold text-sm line-clamp-2 text-gray-800 cursor-pointer hover:text-blue-600 transition">${p.name}</h4>
-            <p class="text-blue-600 font-bold text-sm mt-1">Rp ${p.price.toLocaleString('id-ID')}</p>
+            <div class="flex justify-between items-center mt-1">
+              <p class="text-blue-600 font-bold text-sm">Rp ${p.price.toLocaleString('id-ID')}</p>
+              ${soldInfo}
+            </div>
           </div>
           <button onclick="addToCart(${p.id})" class="mt-3 w-full bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white font-semibold py-2 rounded-lg text-xs transition">
             + Tambah
@@ -396,504 +534,501 @@
     applyVoucher();
   }
 
-  // ... (biarkan sisa fungsi dari openProfileOrLogin() hingga akhir file seperti aslinya)
-
-    function openProfileOrLogin() {
-      const isLoggedIn = localStorage.getItem("is_logged_in") === "true";
-      if (isLoggedIn) {
-        toggleProfileModal();
-      } else {
-        toggleLoginModal();
-      }
-    }
-
-    function toggleLoginModal() {
-      document.getElementById("login-modal").classList.toggle("hidden");
-    }
-
-    function toggleRegisterModal() {
-      document.getElementById("register-modal").classList.toggle("hidden");
-    }
-
-    function switchToRegister() {
-      document.getElementById("login-modal").classList.add("hidden");
-      document.getElementById("register-modal").classList.remove("hidden");
-    }
-
-    function switchToLogin() {
-      document.getElementById("register-modal").classList.add("hidden");
-      document.getElementById("login-modal").classList.remove("hidden");
-    }
-
-    function toggleProfileModal() {
-      const modal = document.getElementById("profile-modal");
-      modal.classList.toggle("hidden");
-
-      if (!modal.classList.contains("hidden")) {
-        document.getElementById("profile-name").value = localStorage.getItem("saved_name") || "";
-        document.getElementById("profile-phone").value = localStorage.getItem("saved_phone") || "";
-        document.getElementById("profile-address").value = localStorage.getItem("saved_address") || "";
-      }
-    }
-
-    function togglePassword(inputId, btnId) {
-      const passwordInput = document.getElementById(inputId);
-      const toggleBtn = document.getElementById(btnId);
-      
-      if (passwordInput.type === 'password') {
-        passwordInput.type = 'text';
-        toggleBtn.innerText = 'Sembunyi';
-      } else {
-        passwordInput.type = 'password';
-        toggleBtn.innerText = 'Lihat';
-      }
-    }
-
-    function handleLogin(e) {
-      e.preventDefault();
-      const email = document.getElementById("email").value;
-      localStorage.setItem("is_logged_in", "true");
-      localStorage.setItem("saved_name", email.split('@')[0]);
-      
-      alert("Berhasil masuk ke akun!");
+  function openProfileOrLogin() {
+    const isLoggedIn = localStorage.getItem("is_logged_in") === "true";
+    if (isLoggedIn) {
+      toggleProfileModal();
+    } else {
       toggleLoginModal();
-      loadProfileToCheckout();
+    }
+  }
+
+  function toggleLoginModal() { document.getElementById("login-modal").classList.toggle("hidden"); }
+  function toggleRegisterModal() { document.getElementById("register-modal").classList.toggle("hidden"); }
+  
+  function switchToRegister() {
+    document.getElementById("login-modal").classList.add("hidden");
+    document.getElementById("register-modal").classList.remove("hidden");
+  }
+
+  function switchToLogin() {
+    document.getElementById("register-modal").classList.add("hidden");
+    document.getElementById("login-modal").classList.remove("hidden");
+  }
+
+  function toggleProfileModal() {
+    const modal = document.getElementById("profile-modal");
+    modal.classList.toggle("hidden");
+
+    if (!modal.classList.contains("hidden")) {
+      document.getElementById("profile-name").value = localStorage.getItem("saved_name") || "";
+      document.getElementById("profile-phone").value = localStorage.getItem("saved_phone") || "";
+      document.getElementById("profile-address").value = localStorage.getItem("saved_address") || "";
+    }
+  }
+
+  function togglePassword(inputId, btnId) {
+    const passwordInput = document.getElementById(inputId);
+    const toggleBtn = document.getElementById(btnId);
+    
+    if (passwordInput.type === 'password') {
+      passwordInput.type = 'text';
+      toggleBtn.innerText = 'Sembunyi';
+    } else {
+      passwordInput.type = 'password';
+      toggleBtn.innerText = 'Lihat';
+    }
+  }
+
+  function handleLogin(e) {
+    e.preventDefault();
+    const email = document.getElementById("email").value;
+    localStorage.setItem("is_logged_in", "true");
+    localStorage.setItem("saved_name", email.split('@')[0]);
+    
+    alert("Berhasil masuk ke akun!");
+    toggleLoginModal();
+    loadProfileToCheckout();
+  }
+
+  function handleRegister(e) {
+    e.preventDefault();
+    const fullname = document.getElementById("fullname").value.trim();
+    const email = document.getElementById("reg-email").value.trim();
+    const pass = document.getElementById("reg-password").value;
+    const confirmPass = document.getElementById("confirmPassword").value;
+
+    if (pass !== confirmPass) {
+      alert("Kata sandi dan konfirmasi kata sandi tidak cocok!");
+      return;
     }
 
-    function handleRegister(e) {
-      e.preventDefault();
-      const fullname = document.getElementById("fullname").value.trim();
-      const email = document.getElementById("reg-email").value.trim();
-      const pass = document.getElementById("reg-password").value;
-      const confirmPass = document.getElementById("confirmPassword").value;
+    localStorage.setItem("is_logged_in", "true");
+    localStorage.setItem("saved_name", fullname);
+    localStorage.setItem("saved_email", email);
 
-      if (pass !== confirmPass) {
-        alert("Kata sandi dan konfirmasi kata sandi tidak cocok!");
-        return;
-      }
+    alert("Pendaftaran berhasil! Akun Anda telah aktif dan otomatis masuk.");
+    toggleRegisterModal();
+    loadProfileToCheckout();
+  }
 
-      localStorage.setItem("is_logged_in", "true");
-      localStorage.setItem("saved_name", fullname);
-      localStorage.setItem("saved_email", email);
+  function logoutAccount() {
+    localStorage.removeItem("is_logged_in");
+    alert("Anda telah keluar dari akun.");
+    toggleProfileModal();
+  }
 
-      alert("Pendaftaran berhasil! Akun Anda telah aktif dan otomatis masuk.");
-      toggleRegisterModal();
-      loadProfileToCheckout();
+  function saveProfile() {
+    const name = document.getElementById("profile-name").value.trim();
+    const phone = document.getElementById("profile-phone").value.trim();
+    const address = document.getElementById("profile-address").value.trim();
+
+    if (!name || !address) {
+      alert("Nama dan Alamat wajib diisi!");
+      return;
     }
 
-    function logoutAccount() {
-      localStorage.removeItem("is_logged_in");
-      alert("Anda telah keluar dari akun.");
-      toggleProfileModal();
+    localStorage.setItem("saved_name", name);
+    localStorage.setItem("saved_phone", phone);
+    localStorage.setItem("saved_address", address);
+    localStorage.setItem("is_logged_in", "true");
+
+    alert("Profil dan alamat berhasil disimpan!");
+    toggleProfileModal();
+    loadProfileToCheckout();
+  }
+
+  function loadProfileToCheckout() {
+    const savedName = localStorage.getItem("saved_name");
+    const savedPhone = localStorage.getItem("saved_phone");
+    const savedAddress = localStorage.getItem("saved_address");
+
+    if (savedName) document.getElementById("cust-name").value = savedName;
+    if (savedPhone) document.getElementById("cust-phone").value = savedPhone;
+    if (savedAddress) document.getElementById("cust-address").value = savedAddress;
+    
+    handlePaymentChange();
+  }
+
+  function openDetailModal(productId) {
+    const p = products.find(item => item.id === productId);
+    if (!p) return;
+
+    currentDetailMedia = [];
+
+    if (p.images && p.images.length > 0) {
+      p.images.forEach(img => currentDetailMedia.push({ type: 'image', url: img }));
+    } else if (p.image) {
+      currentDetailMedia.push({ type: 'image', url: p.image });
     }
 
-    function saveProfile() {
-      const name = document.getElementById("profile-name").value.trim();
-      const phone = document.getElementById("profile-phone").value.trim();
-      const address = document.getElementById("profile-address").value.trim();
-
-      if (!name || !address) {
-        alert("Nama dan Alamat wajib diisi!");
-        return;
-      }
-
-      localStorage.setItem("saved_name", name);
-      localStorage.setItem("saved_phone", phone);
-      localStorage.setItem("saved_address", address);
-      localStorage.setItem("is_logged_in", "true");
-
-      alert("Profil dan alamat berhasil disimpan!");
-      toggleProfileModal();
-      loadProfileToCheckout();
+    if (p.videos && p.videos.length > 0) {
+      p.videos.forEach(vid => currentDetailMedia.push({ type: 'video', url: vid }));
     }
 
-    function loadProfileToCheckout() {
-      const savedName = localStorage.getItem("saved_name");
-      const savedPhone = localStorage.getItem("saved_phone");
-      const savedAddress = localStorage.getItem("saved_address");
+    currentMediaIndex = 0;
+    renderDetailMedia();
 
-      if (savedName) document.getElementById("cust-name").value = savedName;
-      if (savedPhone) document.getElementById("cust-phone").value = savedPhone;
-      if (savedAddress) document.getElementById("cust-address").value = savedAddress;
-      
-      handlePaymentChange();
+    document.getElementById("detail-category").innerText = p.category;
+    
+    const poBadge = document.getElementById("detail-po-badge");
+    if(p.isPreOrder) {
+      poBadge.innerText = `⏳ Pre-Order (${p.poDays} Hari)`;
+      poBadge.className = "text-xs font-bold bg-amber-100 text-amber-800 px-2.5 py-1 rounded-md";
+    } else {
+      poBadge.innerText = "⚡ Ready Stock";
+      poBadge.className = "text-xs font-bold bg-emerald-100 text-emerald-700 px-2.5 py-1 rounded-md";
     }
 
-    function openDetailModal(productId) {
-      const p = products.find(item => item.id === productId);
-      if (!p) return;
+    document.getElementById("detail-name").innerText = p.name;
+    document.getElementById("detail-price").innerText = `Rp ${p.price.toLocaleString('id-ID')}`;
+    document.getElementById("detail-desc").innerText = p.description;
+    document.getElementById("detail-specs").innerText = p.specs;
 
-      currentDetailMedia = [];
+    const addBtn = document.getElementById("detail-add-btn");
+    addBtn.onclick = function() {
+      addToCart(p.id);
+      closeDetailModal();
+      toggleCartModal();
+    };
 
-      if (p.images && p.images.length > 0) {
-        p.images.forEach(img => currentDetailMedia.push({ type: 'image', url: img }));
-      } else if (p.image) {
-        currentDetailMedia.push({ type: 'image', url: p.image });
-      }
+    document.getElementById("detail-modal").classList.remove("hidden");
+  }
 
-      if (p.videos && p.videos.length > 0) {
-        p.videos.forEach(vid => currentDetailMedia.push({ type: 'video', url: vid }));
-      }
+  function renderDetailMedia() {
+    const mainBox = document.getElementById("detail-main-media-box");
+    const thumbsContainer = document.getElementById("detail-thumbs-container");
 
-      currentMediaIndex = 0;
-      renderDetailMedia();
+    if (currentDetailMedia.length === 0) {
+      mainBox.innerHTML = `<div class="w-full h-full flex items-center justify-center text-gray-500 text-xs">Tidak ada media.</div>`;
+      thumbsContainer.innerHTML = '';
+      return;
+    }
 
-      document.getElementById("detail-category").innerText = p.category;
-      
-      const poBadge = document.getElementById("detail-po-badge");
-      if(p.isPreOrder) {
-        poBadge.innerText = `⏳ Pre-Order (${p.poDays} Hari)`;
-        poBadge.className = "text-xs font-bold bg-amber-100 text-amber-800 px-2.5 py-1 rounded-md";
+    const activeItem = currentDetailMedia[currentMediaIndex];
+
+    if (activeItem.type === 'image') {
+      mainBox.innerHTML = `<img src="${activeItem.url}" class="w-full h-full object-contain">`;
+    } else if (activeItem.type === 'video') {
+      const ytUrl = getYouTubeEmbedUrl(activeItem.url);
+      if (ytUrl) {
+        mainBox.innerHTML = `<iframe src="${ytUrl}" class="w-full h-full" frameborder="0" allowfullscreen></iframe>`;
       } else {
-        poBadge.innerText = "⚡ Ready Stock";
-        poBadge.className = "text-xs font-bold bg-emerald-100 text-emerald-700 px-2.5 py-1 rounded-md";
+        mainBox.innerHTML = `<video src="${activeItem.url}" controls class="w-full h-full object-contain"></video>`;
       }
-
-      document.getElementById("detail-name").innerText = p.name;
-      document.getElementById("detail-price").innerText = `Rp ${p.price.toLocaleString('id-ID')}`;
-      document.getElementById("detail-desc").innerText = p.description;
-      document.getElementById("detail-specs").innerText = p.specs;
-
-      const addBtn = document.getElementById("detail-add-btn");
-      addBtn.onclick = function() {
-        addToCart(p.id);
-        closeDetailModal();
-        toggleCartModal();
-      };
-
-      document.getElementById("detail-modal").classList.remove("hidden");
     }
 
-    function renderDetailMedia() {
-      const mainBox = document.getElementById("detail-main-media-box");
-      const thumbsContainer = document.getElementById("detail-thumbs-container");
-
-      if (currentDetailMedia.length === 0) {
-        mainBox.innerHTML = `<div class="w-full h-full flex items-center justify-center text-gray-500 text-xs">Tidak ada media.</div>`;
-        thumbsContainer.innerHTML = '';
-        return;
+    thumbsContainer.innerHTML = currentDetailMedia.map((m, idx) => {
+      const activeClass = idx === currentMediaIndex ? 'border-2 border-blue-600 scale-105' : 'opacity-60 hover:opacity-100';
+      
+      if (m.type === 'image') {
+        return `
+          <div onclick="selectDetailMedia(${idx})" class="w-14 h-14 bg-black rounded-lg overflow-hidden cursor-pointer flex-shrink-0 transition ${activeClass}">
+            <img src="${m.url}" class="w-full h-full object-cover">
+          </div>
+        `;
+      } else {
+        return `
+          <div onclick="selectDetailMedia(${idx})" class="w-14 h-14 bg-purple-900 rounded-lg overflow-hidden cursor-pointer flex-shrink-0 transition relative flex items-center justify-center text-white ${activeClass}">
+            <span class="text-xl">🎥</span>
+            <span class="absolute bottom-0 inset-x-0 bg-black/70 text-[9px] text-center font-bold">Video</span>
+          </div>
+        `;
       }
+    }).join('');
+  }
 
-      const activeItem = currentDetailMedia[currentMediaIndex];
+  function selectDetailMedia(index) {
+    currentMediaIndex = index;
+    renderDetailMedia();
+  }
 
-      if (activeItem.type === 'image') {
-        mainBox.innerHTML = `<img src="${activeItem.url}" class="w-full h-full object-contain">`;
-      } else if (activeItem.type === 'video') {
-        const ytUrl = getYouTubeEmbedUrl(activeItem.url);
-        if (ytUrl) {
-          mainBox.innerHTML = `<iframe src="${ytUrl}" class="w-full h-full" frameborder="0" allowfullscreen></iframe>`;
-        } else {
-          mainBox.innerHTML = `<video src="${activeItem.url}" controls class="w-full h-full object-contain"></video>`;
-        }
+  function getYouTubeEmbedUrl(url) {
+    if (url.includes('youtube.com/watch?v=')) {
+      let id = url.split('v=')[1].split('&')[0];
+      return `https://www.youtube.com/embed/${id}`;
+    } else if (url.includes('youtu.be/')) {
+      let id = url.split('youtu.be/')[1].split('?')[0];
+      return `https://www.youtube.com/embed/${id}`;
+    } else if (url.includes('youtube.com/embed/')) {
+      return url;
+    }
+    return null;
+  }
+
+  function closeDetailModal() { document.getElementById("detail-modal").classList.add("hidden"); }
+
+  function addToCart(productId) {
+    const item = cart.find(i => i.id === productId);
+    if (item) {
+      item.qty += 1;
+    } else {
+      const product = products.find(p => p.id === productId);
+      cart.push({ ...product, qty: 1 });
+    }
+    updateCartUI();
+  }
+
+  function updateQty(productId, change) {
+    const item = cart.find(i => i.id === productId);
+    if (item) {
+      item.qty += change;
+      if (item.qty <= 0) {
+        cart = cart.filter(i => i.id !== productId);
       }
+    }
+    updateCartUI();
+  }
 
-      thumbsContainer.innerHTML = currentDetailMedia.map((m, idx) => {
-        const activeClass = idx === currentMediaIndex ? 'border-2 border-blue-600 scale-105' : 'opacity-60 hover:opacity-100';
-        
-        if (m.type === 'image') {
-          return `
-            <div onclick="selectDetailMedia(${idx})" class="w-14 h-14 bg-black rounded-lg overflow-hidden cursor-pointer flex-shrink-0 transition ${activeClass}">
-              <img src="${m.url}" class="w-full h-full object-cover">
+  function updateCartUI() {
+    const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+    const badge = document.getElementById("cart-badge");
+    badge.innerText = totalItems;
+    badge.classList.toggle("hidden", totalItems === 0);
+
+    const container = document.getElementById("cart-items");
+    const formContainer = document.getElementById("checkout-form-container");
+
+    if (cart.length === 0) {
+      container.innerHTML = `<p class="text-gray-400 text-center py-8 text-sm">Keranjang belanja masih kosong.</p>`;
+      formContainer.classList.add("hidden");
+    } else {
+      formContainer.classList.remove("hidden");
+      container.innerHTML = cart.map(i => {
+        const poInfo = i.isPreOrder ? `<span class="text-[10px] text-amber-700 font-semibold">[PO ${i.poDays} Hari]</span>` : '';
+        const imgUrl = (i.images && i.images.length > 0) ? i.images[0] : (i.image || '');
+        return `
+          <div class="flex justify-between items-center bg-gray-50 p-2.5 rounded-lg border">
+            <div class="flex items-center gap-3">
+              <img src="${imgUrl}" class="w-10 h-10 object-cover rounded-md">
+              <div>
+                <p class="font-medium text-xs line-clamp-1">${i.name} ${poInfo}</p>
+                <p class="text-blue-600 text-xs font-bold">Rp ${(i.price * i.qty).toLocaleString('id-ID')}</p>
+              </div>
             </div>
-          `;
-        } else {
-          return `
-            <div onclick="selectDetailMedia(${idx})" class="w-14 h-14 bg-purple-900 rounded-lg overflow-hidden cursor-pointer flex-shrink-0 transition relative flex items-center justify-center text-white ${activeClass}">
-              <span class="text-xl">🎥</span>
-              <span class="absolute bottom-0 inset-x-0 bg-black/70 text-[9px] text-center font-bold">Video</span>
+            <div class="flex items-center gap-2">
+              <button onclick="updateQty(${i.id}, -1)" class="w-6 h-6 rounded bg-white border text-gray-600 flex items-center justify-center text-xs font-bold">-</button>
+              <span class="text-xs font-bold">${i.qty}</span>
+              <button onclick="updateQty(${i.id}, 1)" class="w-6 h-6 rounded bg-white border text-gray-600 flex items-center justify-center text-xs font-bold">+</button>
             </div>
-          `;
-        }
+          </div>
+        `;
       }).join('');
     }
 
-    function selectDetailMedia(index) {
-      currentMediaIndex = index;
-      renderDetailMedia();
-    }
+    calculateJnTAndValidate();
+  }
 
-    function getYouTubeEmbedUrl(url) {
-      if (url.includes('youtube.com/watch?v=')) {
-        let id = url.split('v=')[1].split('&')[0];
-        return `https://www.youtube.com/embed/${id}`;
-      } else if (url.includes('youtu.be/')) {
-        let id = url.split('youtu.be/')[1].split('?')[0];
-        return `https://www.youtube.com/embed/${id}`;
-      } else if (url.includes('youtube.com/embed/')) {
-        return url;
-      }
-      return null;
-    }
+  function toggleCartModal() { document.getElementById("cart-modal").classList.toggle("hidden"); }
 
-    function closeDetailModal() {
-      document.getElementById("detail-modal").classList.add("hidden");
-    }
+  function applyVoucher() {
+    const code = document.getElementById("voucher-code-input").value.trim().toUpperCase();
+    const msg = document.getElementById("voucher-msg");
+    const subtotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
 
-    function addToCart(productId) {
-      const item = cart.find(i => i.id === productId);
-      if (item) {
-        item.qty += 1;
-      } else {
-        const product = products.find(p => p.id === productId);
-        cart.push({ ...product, qty: 1 });
-      }
-      updateCartUI();
-    }
-
-    function updateQty(productId, change) {
-      const item = cart.find(i => i.id === productId);
-      if (item) {
-        item.qty += change;
-        if (item.qty <= 0) {
-          cart = cart.filter(i => i.id !== productId);
-        }
-      }
-      updateCartUI();
-    }
-
-    function updateCartUI() {
-      const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
-      const badge = document.getElementById("cart-badge");
-      badge.innerText = totalItems;
-      badge.classList.toggle("hidden", totalItems === 0);
-
-      const container = document.getElementById("cart-items");
-      const formContainer = document.getElementById("checkout-form-container");
-
-      if (cart.length === 0) {
-        container.innerHTML = `<p class="text-gray-400 text-center py-8 text-sm">Keranjang belanja masih kosong.</p>`;
-        formContainer.classList.add("hidden");
-      } else {
-        formContainer.classList.remove("hidden");
-        container.innerHTML = cart.map(i => {
-          const poInfo = i.isPreOrder ? `<span class="text-[10px] text-amber-700 font-semibold">[PO ${i.poDays} Hari]</span>` : '';
-          const imgUrl = (i.images && i.images.length > 0) ? i.images[0] : (i.image || '');
-          return `
-            <div class="flex justify-between items-center bg-gray-50 p-2.5 rounded-lg border">
-              <div class="flex items-center gap-3">
-                <img src="${imgUrl}" class="w-10 h-10 object-cover rounded-md">
-                <div>
-                  <p class="font-medium text-xs line-clamp-1">${i.name} ${poInfo}</p>
-                  <p class="text-blue-600 text-xs font-bold">Rp ${(i.price * i.qty).toLocaleString('id-ID')}</p>
-                </div>
-              </div>
-              <div class="flex items-center gap-2">
-                <button onclick="updateQty(${i.id}, -1)" class="w-6 h-6 rounded bg-white border text-gray-600 flex items-center justify-center text-xs font-bold">-</button>
-                <span class="text-xs font-bold">${i.qty}</span>
-                <button onclick="updateQty(${i.id}, 1)" class="w-6 h-6 rounded bg-white border text-gray-600 flex items-center justify-center text-xs font-bold">+</button>
-              </div>
-            </div>
-          `;
-        }).join('');
-      }
-
+    if (!code) {
+      msg.innerText = "Masukkan kode voucher!";
+      msg.className = "text-xs font-semibold text-red-500";
+      msg.classList.remove("hidden");
+      appliedVoucher = null;
       calculateJnTAndValidate();
+      return;
     }
 
-    function toggleCartModal() {
-      document.getElementById("cart-modal").classList.toggle("hidden");
+    const v = vouchers.find(item => item.code === code);
+
+    if (!v) {
+      msg.innerText = "Kode voucher tidak ditemukan / tidak valid.";
+      msg.className = "text-xs font-semibold text-red-500";
+      msg.classList.remove("hidden");
+      appliedVoucher = null;
+    } else if (subtotal < v.minPurchase) {
+      msg.innerText = `Minimal belanja Rp ${v.minPurchase.toLocaleString('id-ID')} untuk voucher ini.`;
+      msg.className = "text-xs font-semibold text-red-500";
+      msg.classList.remove("hidden");
+      appliedVoucher = null;
+    } else {
+      appliedVoucher = v;
+      msg.innerText = `Voucher ${v.code} berhasil digunakan!`;
+      msg.className = "text-xs font-semibold text-emerald-600";
+      msg.classList.remove("hidden");
     }
 
-    function applyVoucher() {
-      const code = document.getElementById("voucher-code-input").value.trim().toUpperCase();
-      const msg = document.getElementById("voucher-msg");
-      const subtotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+    calculateJnTAndValidate();
+  }
 
-      if (!code) {
-        msg.innerText = "Masukkan kode voucher!";
-        msg.className = "text-xs font-semibold text-red-500";
-        msg.classList.remove("hidden");
-        appliedVoucher = null;
-        calculateJnTAndValidate();
-        return;
-      }
+  function handlePaymentChange() {
+    const method = document.getElementById("payment-method").value;
+    const infoBox = document.getElementById("payment-info");
 
-      const v = vouchers.find(item => item.code === code);
-
-      if (!v) {
-        msg.innerText = "Kode voucher tidak ditemukan / tidak valid.";
-        msg.className = "text-xs font-semibold text-red-500";
-        msg.classList.remove("hidden");
-        appliedVoucher = null;
-      } else if (subtotal < v.minPurchase) {
-        msg.innerText = `Minimal belanja Rp ${v.minPurchase.toLocaleString('id-ID')} untuk voucher ini.`;
-        msg.className = "text-xs font-semibold text-red-500";
-        msg.classList.remove("hidden");
-        appliedVoucher = null;
-      } else {
-        appliedVoucher = v;
-        msg.innerText = `Voucher ${v.code} berhasil digunakan!`;
-        msg.className = "text-xs font-semibold text-emerald-600";
-        msg.classList.remove("hidden");
-      }
-
-      calculateJnTAndValidate();
+    if (method === "Transfer Bank") {
+      infoBox.innerHTML = `
+        <p class="font-bold">💳 Transfer Bank</p>
+        <p>pilih bank tujuan: (Bank Mandiri) 1420027306041 (MUHAMMAD AJI DARMAWAN)</p>
+        <p class="text-red-600 font-semibold mt-1 text-[11px]">PENTING: Screenshot dan jangan lupa untuk mengirimkan foto screenshot bukti transfer di chat WhatsApp bersama pesan ini!</p>   
+      `;
+    } else if (method === "E-Wallet") {
+      const ewalletNumber = NOMOR_EWALLET;
+      infoBox.innerHTML = `
+        <p class="font-bold">💳 E-Wallet</p>
+        <p>DANA / OVO / GoPay / ShopeePay: <strong>${ewalletNumber}</strong></p>
+        <p class="text-red-600 font-semibold mt-1 text-[11px]">PENTING: Screenshot dan jangan lupa untuk mengirimkan foto screenshot bukti transfer di chat WhatsApp bersama pesan ini!</p>   
+      `;
+    } else if (method === "COD") {
+      infoBox.innerHTML = `
+        <p class="font-bold">📦 Bayar di Tempat (COD)</p>
+        <p>Bayar langsung ke kurir saat barang sampai di rumah Anda. Pastikan alamat lengkap & nomor aktif.</p>
+      `;
     }
 
-    function handlePaymentChange() {
-      const method = document.getElementById("payment-method").value;
-      const infoBox = document.getElementById("payment-info");
+    calculateJnTAndValidate();
+  }
 
-      if (method === "Transfer Bank") {
-        infoBox.innerHTML = `
-          <p class="font-bold">💳 Transfer Bank</p>
-          <p>pilih bank tujuan: (Bank Mandiri) 1420027306041 (MUHAMMAD AJI DARMAWAN)</p>
-          <p class="text-red-600 font-semibold mt-1 text-[11px]">PENTING: Screenshot dan jangan lupa untuk mengirimkan foto screenshot bukti transfer di chat WhatsApp bersama pesan ini!</p>   
-        `;
-      } else if (method === "E-Wallet") {
-        const ewalletNumber = NOMOR_EWALLET;
-                infoBox.innerHTML = `
-          <p class="font-bold">💳 E-Wallet</p>
-          <p>DANA / OVO / GoPay / ShopeePay: <strong>${ewalletNumber}</strong></p>
-          <p class="text-red-600 font-semibold mt-1 text-[11px]">PENTING: Screenshot dan jangan lupa untuk mengirimkan foto screenshot bukti transfer di chat WhatsApp bersama pesan ini!</p>   
-        `;
-      } else if (method === "COD") {
-        infoBox.innerHTML = `
-          <p class="font-bold">📦 Bayar di Tempat (COD)</p>
-          <p>Bayar langsung ke kurir saat barang sampai di rumah Anda. Pastikan alamat lengkap & nomor aktif.</p>
-        `;
-      }
+  function calculateJnTAndValidate() {
+    const name = document.getElementById("cust-name").value.trim();
+    const phone = document.getElementById("cust-phone").value.trim();
+    const address = document.getElementById("cust-address").value.trim().toLowerCase();
+    const addressError = document.getElementById("address-error");
+    const checkoutBtn = document.getElementById("checkout-btn");
+    
+    const destInfo = document.getElementById("jnt-dest-info");
+    const costBadge = document.getElementById("jnt-cost-badge");
+    const subtotalEl = document.getElementById("subtotal-price");
+    const ongkirEl = document.getElementById("ongkir-price");
+    const voucherRow = document.getElementById("voucher-discount-row");
+    const voucherDiscountEl = document.getElementById("voucher-discount-price");
+    const totalEl = document.getElementById("cart-total");
 
-      calculateJnTAndValidate();
+    if (address.includes("gondang") || address.includes("jatidukuh")) {
+      currentOngkir = 6000;
+      destInfo.innerText = "Tujuan: Kec. Gondang (Lokal J&T)";
+    } else if (address.includes("pacet") || address.includes("dlanggu") || address.includes("mojosari") || address.includes("kutorejo")) {
+      currentOngkir = 9000;
+      destInfo.innerText = "Tujuan: Antar Kecamatan Kab. Mojokerto";
+    } else if (address.includes("mojokerto")) {
+      currentOngkir = 11000;
+      destInfo.innerText = "Tujuan: Wilayah Mojokerto (J&T EZ)";
+    } else if (address.includes("jombang") || address.includes("sidoarjo") || address.includes("surabaya") || address.includes("gresik")) {
+      currentOngkir = 14000;
+      destInfo.innerText = "Tujuan: Jatim Ring 1 (Surabaya/Sidoarjo/Jombang)";
+    } else if (address.includes("malang") || address.includes("kediri") || address.includes("madiun") || address.includes("banyuwangi") || address.includes("jawa timur")) {
+      currentOngkir = 17000;
+      destInfo.innerText = "Tujuan: Antar Kota/Kab. Jawa Timur";
+    } else if (address.includes("jakarta") || address.includes("bandung") || address.includes("semarang") || address.includes("yogyakarta")) {
+      currentOngkir = 22000;
+      destInfo.innerText = "Tujuan: Luar Provinsi / Pulau Jawa (J&T EZ)";
+    } else if (address.length > 5) {
+      currentOngkir = 28000;
+      destInfo.innerText = "Tujuan: Luar Pulau / Nasional (J&T EZ)";
+    } else {
+      currentOngkir = 0;
+      destInfo.innerText = "Ketik kecamatan/kabupaten pada alamat...";
     }
 
-    function calculateJnTAndValidate() {
-      const name = document.getElementById("cust-name").value.trim();
-      const phone = document.getElementById("cust-phone").value.trim();
-      const address = document.getElementById("cust-address").value.trim().toLowerCase();
-      const addressError = document.getElementById("address-error");
-      const checkoutBtn = document.getElementById("checkout-btn");
-      
-      const destInfo = document.getElementById("jnt-dest-info");
-      const costBadge = document.getElementById("jnt-cost-badge");
-      const subtotalEl = document.getElementById("subtotal-price");
-      const ongkirEl = document.getElementById("ongkir-price");
-      const voucherRow = document.getElementById("voucher-discount-row");
-      const voucherDiscountEl = document.getElementById("voucher-discount-price");
-      const totalEl = document.getElementById("cart-total");
+    const subtotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
 
-      if (address.includes("gondang") || address.includes("jatidukuh")) {
-        currentOngkir = 6000;
-        destInfo.innerText = "Tujuan: Kec. Gondang (Lokal J&T)";
-      } else if (address.includes("pacet") || address.includes("dlanggu") || address.includes("mojosari") || address.includes("kutorejo")) {
-        currentOngkir = 9000;
-        destInfo.innerText = "Tujuan: Antar Kecamatan Kab. Mojokerto";
-      } else if (address.includes("mojokerto")) {
-        currentOngkir = 11000;
-        destInfo.innerText = "Tujuan: Wilayah Mojokerto (J&T EZ)";
-      } else if (address.includes("jombang") || address.includes("sidoarjo") || address.includes("surabaya") || address.includes("gresik")) {
-        currentOngkir = 14000;
-        destInfo.innerText = "Tujuan: Jatim Ring 1 (Surabaya/Sidoarjo/Jombang)";
-      } else if (address.includes("malang") || address.includes("kediri") || address.includes("madiun") || address.includes("banyuwangi") || address.includes("jawa timur")) {
-        currentOngkir = 17000;
-        destInfo.innerText = "Tujuan: Antar Kota/Kab. Jawa Timur";
-      } else if (address.includes("jakarta") || address.includes("bandung") || address.includes("semarang") || address.includes("yogyakarta")) {
-        currentOngkir = 22000;
-        destInfo.innerText = "Tujuan: Luar Provinsi / Pulau Jawa (J&T EZ)";
-      } else if (address.length > 5) {
-        currentOngkir = 28000;
-        destInfo.innerText = "Tujuan: Luar Pulau / Nasional (J&T EZ)";
-      } else {
-        currentOngkir = 0;
-        destInfo.innerText = "Ketik kecamatan/kabupaten pada alamat...";
-      }
-
-      const subtotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
-
-      voucherDiscount = 0;
-      if (appliedVoucher) {
-        if (appliedVoucher.target === 'ongkir') {
-          if (appliedVoucher.type === 'fixed') {
-            voucherDiscount = Math.min(appliedVoucher.value, currentOngkir);
-          } else {
-            voucherDiscount = Math.min((currentOngkir * appliedVoucher.value) / 100, currentOngkir);
-          }
-        } else if (appliedVoucher.target === 'product') {
-          if (appliedVoucher.type === 'fixed') {
-            voucherDiscount = Math.min(appliedVoucher.value, subtotal);
-          } else {
-            voucherDiscount = Math.min((subtotal * appliedVoucher.value) / 100, subtotal);
-          }
-        }
-      }
-
-      const grandTotal = Math.max(0, subtotal + currentOngkir - voucherDiscount);
-
-      subtotalEl.innerText = `Rp ${subtotal.toLocaleString('id-ID')}`;
-      ongkirEl.innerText = `Rp ${currentOngkir.toLocaleString('id-ID')}`;
-      costBadge.innerText = `Rp ${currentOngkir.toLocaleString('id-ID')}`;
-
-      if (voucherDiscount > 0) {
-        voucherRow.classList.remove("hidden");
-        voucherDiscountEl.innerText = `-Rp ${voucherDiscount.toLocaleString('id-ID')}`;
-      } else {
-        voucherRow.classList.add("hidden");
-      }
-
-      totalEl.innerText = `Rp ${grandTotal.toLocaleString('id-ID')}`;
-
-      // Validasi Input Form
-      let isAddressValid = true;
-      if (address.length > 0) {
-        const words = address.split(/\s+/).filter(Boolean);
-        if (address.length < 10 || words.length < 2) {
-          isAddressValid = false;
-          addressError.classList.remove("hidden");
+    voucherDiscount = 0;
+    if (appliedVoucher) {
+      if (appliedVoucher.target === 'ongkir') {
+        if (appliedVoucher.type === 'fixed') {
+          voucherDiscount = Math.min(appliedVoucher.value, currentOngkir);
         } else {
-          addressError.classList.add("hidden");
+          voucherDiscount = Math.min((currentOngkir * appliedVoucher.value) / 100, currentOngkir);
         }
+      } else if (appliedVoucher.target === 'product') {
+        if (appliedVoucher.type === 'fixed') {
+          voucherDiscount = Math.min(appliedVoucher.value, subtotal);
+        } else {
+          voucherDiscount = Math.min((subtotal * appliedVoucher.value) / 100, subtotal);
+        }
+      }
+    }
+
+    const grandTotal = Math.max(0, subtotal + currentOngkir - voucherDiscount);
+
+    subtotalEl.innerText = `Rp ${subtotal.toLocaleString('id-ID')}`;
+    ongkirEl.innerText = `Rp ${currentOngkir.toLocaleString('id-ID')}`;
+    costBadge.innerText = `Rp ${currentOngkir.toLocaleString('id-ID')}`;
+
+    if (voucherDiscount > 0) {
+      voucherRow.classList.remove("hidden");
+      voucherDiscountEl.innerText = `-Rp ${voucherDiscount.toLocaleString('id-ID')}`;
+    } else {
+      voucherRow.classList.add("hidden");
+    }
+
+    totalEl.innerText = `Rp ${grandTotal.toLocaleString('id-ID')}`;
+
+    let isAddressValid = true;
+    if (address.length > 0) {
+      const words = address.split(/\s+/).filter(Boolean);
+      if (address.length < 10 || words.length < 2) {
+        isAddressValid = false;
+        addressError.classList.remove("hidden");
       } else {
         addressError.classList.add("hidden");
-        isAddressValid = false;
       }
+    } else {
+      addressError.classList.add("hidden");
+      isAddressValid = false;
+    }
 
-      const isCartNotEmpty = cart.length > 0;
-      const isNameFilled = name.length > 0;
-      const isPhoneFilled = phone.length > 0;
+    const isCartNotEmpty = cart.length > 0;
+    const isNameFilled = name.length > 0;
+    const isPhoneFilled = phone.length > 0;
 
-      if (isCartNotEmpty && isNameFilled && isPhoneFilled && isAddressValid && currentOngkir > 0) {
-        checkoutBtn.disabled = false;
-      } else {
-        checkoutBtn.disabled = true;
+    if (isCartNotEmpty && isNameFilled && isPhoneFilled && isAddressValid && currentOngkir > 0) {
+      checkoutBtn.disabled = false;
+    } else {
+      checkoutBtn.disabled = true;
+    }
+  }
+
+  function validateForm() { calculateJnTAndValidate(); }
+
+  async function checkoutToWhatsApp() {
+    const name = document.getElementById("cust-name").value.trim();
+    const phone = document.getElementById("cust-phone").value.trim();
+    const address = document.getElementById("cust-address").value.trim();
+    const payment = document.getElementById("payment-method").value;
+
+    // Otomatis tambahkan jumlah terjual (sold) berdasarkan qty produk yang dibeli
+    cart.forEach(cartItem => {
+      const productInStore = products.find(p => p.id === cartItem.id);
+      if (productInStore) {
+        productInStore.sold = (productInStore.sold || 0) + cartItem.qty;
       }
-    }
+    });
 
-    function validateForm() {
-      calculateJnTAndValidate();
-    }
+    // Simpan pembaruan jumlah terjual ke server online secara background
+    await updateSalesToServer();
 
-    function checkoutToWhatsApp() {
-      const name = document.getElementById("cust-name").value.trim();
-      const phone = document.getElementById("cust-phone").value.trim();
-      const address = document.getElementById("cust-address").value.trim();
-      const payment = document.getElementById("payment-method").value;
+    let itemList = cart.map(i => {
+      const statusPo = i.isPreOrder ? ` *(PO ${i.poDays} Hari)*` : '';
+      return `- ${i.name}${statusPo} (${i.qty}x) = Rp ${(i.price * i.qty).toLocaleString('id-ID')}`;
+    }).join('\n');
 
-      let itemList = cart.map(i => {
-        const statusPo = i.isPreOrder ? ` *(PO ${i.poDays} Hari)*` : '';
-        return `- ${i.name}${statusPo} (${i.qty}x) = Rp ${(i.price * i.qty).toLocaleString('id-ID')}`;
-      }).join('\n');
+    let subtotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+    let grandTotal = Math.max(0, subtotal + currentOngkir - voucherDiscount);
 
-      let subtotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
-      let grandTotal = Math.max(0, subtotal + currentOngkir - voucherDiscount);
+    let voucherText = appliedVoucher ? `\n*Voucher Digunakan:* ${appliedVoucher.code} (-Rp ${voucherDiscount.toLocaleString('id-ID')})` : '';
 
-      let voucherText = appliedVoucher ? `\n*Voucher Digunakan:* ${appliedVoucher.code} (-Rp ${voucherDiscount.toLocaleString('id-ID')})` : '';
+    let textMessage = `Halo Mas Aji, saya mau pesan barang berikut:\n\n` +
+                      `${itemList}\n\n` +
+                      `*Subtotal Produk:* Rp ${subtotal.toLocaleString('id-ID')}\n` +
+                      `*Ongkir J&T (Asal Gondang, Mojokerto):* Rp ${currentOngkir.toLocaleString('id-ID')}` +
+                      `${voucherText}\n` +
+                      `*Total Tagihan:* Rp ${grandTotal.toLocaleString('id-ID')}\n` +
+                      `*Metode Pembayaran:* ${payment}\n\n` +
+                      `*Data Pengiriman:*\n` +
+                      `- Nama: ${name}\n` +
+                      `- No. HP/WA: ${phone}\n` +
+                      `- Alamat: ${address}\n\n` +
+                      `Mohon diproses ya, terima kasih!`;
 
-      let textMessage = `Halo Mas Aji, saya mau pesan barang berikut:\n\n` +
-                        `${itemList}\n\n` +
-                        `*Subtotal Produk:* Rp ${subtotal.toLocaleString('id-ID')}\n` +
-                        `*Ongkir J&T (Asal Gondang, Mojokerto):* Rp ${currentOngkir.toLocaleString('id-ID')}` +
-                        `${voucherText}\n` +
-                        `*Total Tagihan:* Rp ${grandTotal.toLocaleString('id-ID')}\n` +
-                        `*Metode Pembayaran:* ${payment}\n\n` +
-                        `*Data Pengiriman:*\n` +
-                        `- Nama: ${name}\n` +
-                        `- No. HP/WA: ${phone}\n` +
-                        `- Alamat: ${address}\n\n` +
-                        `Mohon diproses ya, terima kasih!`;
-
-      let waUrl = `https://wa.me/${NOMOR_WHATSAPP}?text=${encodeURIComponent(textMessage)}`;
-      window.open(waUrl, '_blank');
-    }
+    let waUrl = `https://wa.me/${NOMOR_WHATSAPP}?text=${encodeURIComponent(textMessage)}`;
+    window.open(waUrl, '_blank');
+  }
   </script>
 </body>
 </html>
