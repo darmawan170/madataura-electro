@@ -28,6 +28,9 @@
       <button onclick="switchTab('vouchers')" id="tab-btn-vouchers" class="w-full text-left bg-white text-gray-700 hover:bg-gray-50 font-semibold py-3 px-4 rounded-xl shadow-sm transition flex items-center gap-2">
         🎟️ Kelola Voucher Diskon
       </button>
+      <button onclick="switchTab('activity')" id="tab-btn-activity" class="w-full text-left bg-white text-gray-700 hover:bg-gray-50 font-semibold py-3 px-4 rounded-xl shadow-sm transition flex items-center gap-2">
+        📱 Aktivitas & Login Pelanggan
+      </button>
       <button onclick="switchTab('settings')" id="tab-btn-settings" class="w-full text-left bg-white text-gray-700 hover:bg-gray-50 font-semibold py-3 px-4 rounded-xl shadow-sm transition flex items-center gap-2">
         ⚙️ Pengaturan Toko
       </button>
@@ -94,6 +97,35 @@
         </div>
       </section>
 
+      <section id="tab-activity" class="hidden space-y-4">
+        <div class="bg-white p-5 rounded-2xl shadow-sm border flex justify-between items-center">
+          <div>
+            <h2 class="text-lg font-bold text-gray-800">Aktivitas & Data Login Pelanggan</h2>
+            <p class="text-xs text-gray-500">Memuat rincian nama, nomor HP, email, alamat lengkap, dan perangkat pelanggan.</p>
+          </div>
+          <button onclick="loadActivityLogs()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded-xl text-xs transition shadow-md">
+            🔄 Refresh Data
+          </button>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="bg-gray-50 border-b text-xs font-bold text-gray-600 uppercase">
+                <tr>
+                  <th class="p-4">Waktu</th>
+                  <th class="p-4">Nama Pelanggan</th>
+                  <th class="p-4">Kontak (No. HP & Email)</th>
+                  <th class="p-4">Alamat Lengkap</th>
+                  <th class="p-4">Aktivitas / Perangkat</th>
+                </tr>
+              </thead>
+              <tbody id="admin-activity-table" class="divide-y text-xs"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
       <section id="tab-settings" class="hidden space-y-4">
         <div class="bg-white p-6 rounded-2xl shadow-sm border space-y-4">
           <h2 class="text-lg font-bold text-gray-800 border-b pb-3">Pengaturan Toko & Kontak</h2>
@@ -144,12 +176,14 @@
         <div class="space-y-2 bg-blue-50/60 border border-blue-100 p-3 rounded-xl">
           <div>
             <label class="block font-bold text-blue-900 mb-1">URL Gambar/Foto Produk * (Bisa beberapa, 1 URL per baris)</label>
-            <textarea id="prod-images" rows="3" class="w-full border rounded-lg p-2 focus:ring-2 focus:ring-indigo-500 outline-none bg-white font-mono text-[11px]" placeholder="https://images.unsplash.com/photo-1...&#10;https://images.unsplash.com/photo-2..."></textarea>
+            <textarea id="prod-images" rows="3" class="w-full border rounded-lg p-2 focus:ring-2 focus:ring-indigo-500 outline-none bg-white font-mono text-[11px]" placeholder="https://images.unsplash.com/photo-1...
+https://images.unsplash.com/photo-2..."></textarea>
             <p class="text-[10px] text-blue-700 mt-0.5">Baris pertama akan menjadi foto utama (cover produk).</p>
           </div>
           <div>
             <label class="block font-bold text-blue-900 mb-1">URL Video Produk (YouTube / MP4, 1 URL per baris, Opsional)</label>
-            <textarea id="prod-videos" rows="2" class="w-full border rounded-lg p-2 focus:ring-2 focus:ring-indigo-500 outline-none bg-white font-mono text-[11px]" placeholder="https://www.youtube.com/watch?v=XXXXX&#10;https://website.com/video.mp4"></textarea>
+            <textarea id="prod-videos" rows="2" class="w-full border rounded-lg p-2 focus:ring-2 focus:ring-indigo-500 outline-none bg-white font-mono text-[11px]" placeholder="https://www.youtube.com/watch?v=XXXXX
+https://website.com/video.mp4"></textarea>
           </div>
         </div>
 
@@ -235,11 +269,12 @@
 
   <script>
   const BIN_ID = '6a63a516f5f4af5e29bc87e2';
-  const API_KEY = '$2a$10$DlG5N94jOox81XnsTPMRY.kETDwQaJLGuHWbOVmKiid9KS4aNzfJK';
+  const API_KEY = '$2a$10$vGiAfGJg5Zc2VGYQSGV1M.SF47FMnf7JB40mHM6gRf6gFnOMD3tiS';
   const BIN_URL = `https://api.jsonbin.io/v3/b/${BIN_ID}`;
 
   let products = [];
   let vouchers = [];
+  let activities = [];
   let storeSettings = { wa: "", ewallet: "" };
   let storeData = {};
 
@@ -255,10 +290,12 @@
       
       products = storeData.products || [];
       vouchers = storeData.vouchers || [];
+      activities = storeData.activities || [];
       storeSettings = storeData.settings || { wa: "", ewallet: "" };
 
       renderAdminProducts();
       renderAdminVouchers();
+      renderAdminActivities();
       loadSettings();
     } catch (error) {
       alert("Gagal memuat data dari internet! Pastikan BIN_ID dan API_KEY benar.");
@@ -266,7 +303,7 @@
   };
 
   async function saveDataToServer() {
-    storeData = { products, vouchers, settings: storeSettings };
+    storeData = { products, vouchers, activities, settings: storeSettings };
     try {
       await fetch(BIN_URL, {
         method: 'PUT',
@@ -315,6 +352,42 @@
         </tr>
       `;
     }).join('');
+  }
+
+  function renderAdminActivities() {
+    const tableBody = document.getElementById("admin-activity-table");
+    if(!activities || activities.length === 0) {
+      tableBody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-gray-400">Belum ada data pelanggan masuk dari perangkat lain.</td></tr>`;
+      return;
+    }
+
+    tableBody.innerHTML = activities.map(act => `
+      <tr class="hover:bg-gray-50 transition">
+        <td class="p-3 text-gray-500 text-[11px]">${act.time}</td>
+        <td class="p-3 font-bold text-gray-800">${act.name}</td>
+        <td class="p-3 space-y-0.5">
+          <p class="text-indigo-600 font-semibold">📞 ${act.phone}</p>
+          <p class="text-gray-500 text-[11px]">✉️ ${act.email}</p>
+        </td>
+        <td class="p-3 text-gray-700 max-w-xs">${act.address}</td>
+        <td class="p-3">
+          <span class="bg-blue-100 text-blue-700 font-bold px-2 py-0.5 rounded text-[10px] block w-max mb-1">${act.type}</span>
+          <span class="text-[10px] text-gray-400">📱 ${act.device}</span>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  async function loadActivityLogs() {
+    try {
+      const response = await fetch(BIN_URL, { headers: { 'X-Master-Key': API_KEY } });
+      const data = await response.json();
+      activities = data.record.activities || [];
+      renderAdminActivities();
+      alert("Data aktivitas berhasil diperbarui dari server!");
+    } catch (error) {
+      alert("Gagal memuat data aktivitas.");
+    }
   }
 
   function togglePoInput() {
@@ -415,7 +488,7 @@
         <tr class="hover:bg-gray-50 transition">
           <td class="p-3 font-bold text-indigo-700 tracking-wider">${v.code}</td>
           <td class="p-3 font-medium">${v.target === 'ongkir' ? '🚚 Ongkir' : '🛍️ Produk'}</td>
-          <td class="p-3 font-bold text-emerald-600">${valText}</td>
+          <td class="p-3 font-bold text-emerald-600">${valTest}</td>
           <td class="p-3 text-gray-600">Rp ${Number(v.minPurchase || 0).toLocaleString('id-ID')}</td>
           <td class="p-3">${visibleBadge}</td>
           <td class="p-3 text-center">
@@ -495,7 +568,7 @@
   }
 
   function switchTab(tab) {
-    ["products", "vouchers", "settings"].forEach(t => {
+    ["products", "vouchers", "activity", "settings"].forEach(t => {
       document.getElementById(`tab-${t}`).classList.add("hidden");
       document.getElementById(`tab-btn-${t}`).className = "w-full text-left bg-white text-gray-700 hover:bg-gray-50 font-semibold py-3 px-4 rounded-xl shadow-sm transition flex items-center gap-2";
     });
