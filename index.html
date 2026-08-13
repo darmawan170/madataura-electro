@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Website is under construction</title>
-    <!-- Font Awesome untuk ikon -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -61,49 +60,33 @@
             gap: 10px;
         }
 
+        /* Video Section Styles */
+        .illustration-section {
+            width: 100%;
+            max-width: 500px;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            animation: fadeIn 1.5s ease-out 1s forwards;
+            opacity: 0;
+        }
+
+        video {
+            width: 100%;
+            display: block;
+            border-radius: 20px;
+        }
+
         @keyframes typing-h1 { from { width: 0; } to { width: 100%; } }
         @keyframes blink-caret { from, to { border-color: transparent; } 50% { border-color: #2b3447; } }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
         @keyframes zoomIn { 0% { transform: scale(0); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
 
-        .illustration-section {
-            position: relative;
-            width: 100%;
-            max-width: 460px;
-            height: 300px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            transform: scale(0.8);
-        }
-
-        .laptop-base { width: 460px; height: 270px; background-color: #384659; border-radius: 12px 12px 0 0; position: absolute; }
-        .laptop-screen { position: absolute; top: 15px; left: 18px; right: 18px; bottom: 35px; background-color: #e9eff5; border-radius: 6px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 15px; }
-        .screen-box { background-color: #cbd5e1; border-radius: 4px; }
-        .caution-tape { position: absolute; top: 40%; left: -10%; width: 120%; height: 50px; background: repeating-linear-gradient(-45deg, #ffc107, #ffc107 30px, #2b3447 30px, #2b3447 60px); transform: rotate(-7deg); z-index: 20; }
-        
-        .gear-yellow {
-            position: absolute; bottom: 5px; left: -20px; width: 60px; height: 60px; background-color: #ffb300;
-            mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.97 19.05,5.05L16.56,6.05C16.04,5.65 15.48,5.32 14.87,5.07L14.49,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.51,2.42L9.13,5.07C8.52,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.97 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L17.44,17.95C17.96,18.35 18.52,18.68 19.13,18.93L19.51,21.58C19.54,21.82 19.75,22 20,22H24C24.25,22 24.46,21.82 24.49,21.58L24.87,18.93C25.48,18.68 26.04,18.34 26.56,17.95L29.05,18.95C29.27,19.03 29.54,18.95 29.66,18.73L31.66,15.27C31.79,15.05 31.73,14.78 31.54,14.63L19.43,12.97Z'/%3E%3C/svg%3E");
-            -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.97 19.05,5.05L16.56,6.05C16.04,5.65 15.48,5.32 14.87,5.07L14.49,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.51,2.42L9.13,5.07C8.52,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.97 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L17.44,17.95C17.96,18.35 18.52,18.68 19.13,18.93L19.51,21.58C19.54,21.82 19.75,22 20,22H24C24.25,22 24.46,21.82 24.49,21.58L24.87,18.93C25.48,18.68 26.04,18.34 26.56,17.95L29.05,18.95C29.27,19.03 29.54,18.95 29.66,18.73L31.66,15.27C31.79,15.05 31.73,14.78 31.54,14.63L19.43,12.97Z'/%3E%3C/svg%3E");
-            background-size: cover; z-index: 25; animation: rotateGear 10s linear infinite;
-        }
-
-        .gear-orange {
-            position: absolute; top: -20px; right: 10px; width: 50px; height: 50px; background-color: #ff9800;
-            mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.97 19.05,5.05L16.56,6.05C16.04,5.65 15.48,5.32 14.87,5.07L14.49,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.51,2.42L9.13,5.07C8.52,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.97 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L17.44,17.95C17.96,18.35 18.52,18.68 19.13,18.93L19.51,21.58C19.54,21.82 19.75,22 20,22H24C24.25,22 24.46,21.82 24.49,21.58L24.87,18.93C25.48,18.68 26.04,18.34 26.56,17.95L29.05,18.95C29.27,19.03 29.54,18.95 29.66,18.73L31.66,15.27C31.79,15.05 31.73,14.78 31.54,14.63L19.43,12.97Z'/%3E%3C/svg%3E");
-            -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.97 19.05,5.05L16.56,6.05C16.04,5.65 15.48,5.32 14.87,5.07L14.49,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.51,2.42L9.13,5.07C8.52,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.97 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L17.44,17.95C17.96,18.35 18.52,18.68 19.13,18.93L19.51,21.58C19.54,21.82 19.75,22 20,22H24C24.25,22 24.46,21.82 24.49,21.58L24.87,18.93C25.48,18.68 26.04,18.34 26.56,17.95L29.05,18.95C29.27,19.03 29.54,18.95 29.66,18.73L31.66,15.27C31.79,15.05 31.73,14.78 31.54,14.63L19.43,12.97Z'/%3E%3C/svg%3E");
-            background-size: cover; z-index: 25; animation: rotateGear 10s linear infinite reverse;
-        }
-
-        @keyframes rotateGear { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-        
         .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; margin: 5px; background-color: #2b3447; color: white; text-decoration: none; border-radius: 6px; font-weight: bold; transition: all 0.3s; }
         .btn:hover { background-color: #ff9800; transform: translateY(-2px); }
 
         @media (max-width: 768px) {
             .content-wrapper { flex-direction: column-reverse; text-align: center; }
-            .illustration-section { transform: scale(0.65); margin-bottom: -30px; }
             .typing-h1 { display: inline-block; white-space: normal; width: 100%; border-right: none; animation: fadeIn 1s ease-in forwards; }
         }
     </style>
@@ -120,14 +103,17 @@
                     <a href="https://www.youtube.com/@ajieditz_1" class="btn" target="_blank"><i class="fab fa-youtube"></i> Subscribe</a>
                 </div>
             </div>
+            
+            <!-- Video Container -->
             <div class="illustration-section">
-                <div class="gear-orange"></div>
-                <div class="gear-yellow"></div>
-                <div class="laptop-base">
-                    <div class="laptop-screen"><div class="screen-box"></div><div class="screen-box"></div><div class="screen-box"></div><div class="screen-box"></div></div>
-                </div>
-                <div class="caution-tape"></div>
+<video width="640" height="360" autoplay muted controls>
+  <source src="QB36uD59LJ4py22e1K.mkv" type="video/mkv">
+  Browser kamu tidak mendukung tag video ini.
+</video>
+
+
             </div>
+            
         </div>
     </div>
 </body>
