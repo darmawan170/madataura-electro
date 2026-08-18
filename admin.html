@@ -1,580 +1,291 @@
 <!DOCTYPE html>
 <html lang="id">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Admin Dashboard - Toko Mas Aji</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+<head><style>
+@font-face {
+  font-family: "Optimistic";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("/fonts/OptimisticAI_VF_Optimized.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Optimistic Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/OptimisticMono_W_TextRegular.woff2") format("woff2");
+}
+:where(html) {
+  font-family: "Optimistic", system-ui, sans-serif;
+}
+:where(code, pre, kbd, samp) {
+  font-family: "Optimistic Mono", ui-monospace, monospace;
+}
+</style>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin - Madataura Store</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Inter',sans-serif}
+body{background:#f6f7fb;padding:16px;min-height:100vh}
+.container{max-width:900px;margin:auto}
+.tabs{display:flex;gap:6px;background:#fff;padding:6px;border-radius:999px;width:fit-content;box-shadow:0 2px 10px rgba(0,0,0,.04);border:1px solid #eef0f5;margin-bottom:18px}
+.tab{padding:9px 16px;border-radius:999px;font-weight:700;font-size:12px;border:none;background:transparent;cursor:pointer}
+.tab.active{background:#111827;color:#fff}
+.card{background:#fff;border-radius:18px;padding:20px;border:1px solid #eef0f5;box-shadow:0 4px 20px rgba(0,0,0,.04);margin-bottom:16px}
+h2{font-size:17px;font-weight:800;margin-bottom:4px}
+.sub{font-size:12px;color:#6b7280;margin-bottom:14px}
+.form-group{margin-bottom:12px}
+label{font-size:11px;font-weight:700;display:block;margin-bottom:5px}
+input,select,textarea{width:100%;padding:11px 13px;border:1px solid #e5e7eb;border-radius:10px;font-size:13px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:#22c55e;box-shadow:0 0 0 3px #dcfce7}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.drop{border:1.5px dashed #d1d5db;border-radius:12px;padding:12px;text-align:center;background:#fafafa;cursor:pointer}
+.drop img{width:100%;max-height:160px;object-fit:cover;border-radius:8px;margin-top:8px;display:none}
+.show{display:block!important}
+.btn{width:100%;background:#16a34a;color:#fff;border:none;padding:11px;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer}
+.btn-sec{background:#f3f4f6;border:1px solid #e5e7eb;padding:6px 10px;border-radius:8px;font-size:12px;cursor:pointer}
+.list{display:grid;gap:8px;margin-top:12px}
+.item{background:#f9fafb;border:1px solid #f3f4f6;border-radius:10px;padding:10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.badge{font-size:10px;font-weight:800;padding:3px 7px;border-radius:999px;color:#fff}
+.badge-ongkir{background:#3b82f6}.badge-produk{background:#16a34a}
+.product-check{max-height:130px;overflow:auto;border:1px solid #e5e7eb;border-radius:10px;padding:8px;display:grid;gap:6px}
+.product-check label{display:flex;gap:8px;align-items:center;font-weight:400;font-size:12px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(100px);background:#111827;color:#fff;padding:10px 16px;border-radius:999px;font-size:12px;opacity:0;transition:.3s}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+.link{text-align:center;margin-top:10px}
+.link a{color:#16a34a;font-weight:700;text-decoration:none;font-size:12px}
+.social-input{display:flex;align-items:center;gap:10px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:10px;padding:10px}
+.social-input .icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:14px;flex-shrink:0}
+</style>
 </head>
-<body class="bg-gray-100 font-sans text-gray-800">
+<body>
+<div class="container">
+<div class="tabs">
+<button class="tab active" id="t1" onclick="switchTab('produk')">📦 Produk</button>
+<button class="tab" id="t2" onclick="switchTab('voucher')">🎟️ Voucher</button>
+<button class="tab" id="t3" onclick="switchTab('sosmed')">☰ Sosmed</button>
+</div>
 
-  <header class="bg-indigo-900 text-white shadow-md sticky top-0 z-40">
-    <div class="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center">
-      <div class="flex items-center gap-2">
-        <span class="text-2xl">⚙️</span>
-        <h1 class="text-xl font-bold tracking-wide">Admin Panel Toko Mas Aji</h1>
-      </div>
-      <a href="index.html" target="_blank" class="bg-indigo-700 hover:bg-indigo-600 text-white text-xs font-semibold px-3 py-2 rounded-lg transition flex items-center gap-1">
-        🌐 Buka Toko Utama ↗
-      </a>
-    </div>
-  </header>
+<div id="tab-produk">
+<div class="card">
+<h2>Upload Produk</h2><div class="sub">Tambah produk ke katalog</div>
+<form id="productForm">
+<div class="form-group"><label>Nama Produk</label><input type="text" id="name" required></div>
+<div class="form-group"><label>Harga (Rp)</label><input type="number" id="price" required></div>
+<div class="form-group"><label>Foto (max 2MB)</label><label class="drop" id="dropArea"><span id="dropText">Klik / drag foto</span><img id="preview"><input type="file" id="image" accept="image/*" hidden required></label></div>
+<div class="form-group"><label>Deskripsi</label><textarea id="description" rows="3" required></textarea></div>
+<button class="btn" type="submit">Upload Produk</button>
+</form>
+<div class="link"><a href="catalog.html" target="_blank">Lihat Katalog →</a></div>
+</div>
+<div class="card"><h2>Produk (<span id="prodCount">0</span>)</h2><div class="list" id="prodList"></div></div>
+</div>
 
-  <div class="max-w-6xl mx-auto px-4 py-6 grid grid-cols-1 md:grid-cols-4 gap-6">
-    <aside class="md:col-span-1 space-y-2">
-      <button onclick="switchTab('products')" id="tab-btn-products" class="w-full text-left bg-indigo-600 text-white font-semibold py-3 px-4 rounded-xl shadow-sm transition flex items-center gap-2">
-        📦 Kelola Produk
-      </button>
-      <button onclick="switchTab('vouchers')" id="tab-btn-vouchers" class="w-full text-left bg-white text-gray-700 hover:bg-gray-50 font-semibold py-3 px-4 rounded-xl shadow-sm transition flex items-center gap-2">
-        🎟️ Kelola Voucher Diskon
-      </button>
-      <button onclick="switchTab('activity')" id="tab-btn-activity" class="w-full text-left bg-white text-gray-700 hover:bg-gray-50 font-semibold py-3 px-4 rounded-xl shadow-sm transition flex items-center gap-2">
-        📱 Aktivitas & Login Pelanggan
-      </button>
-      <button onclick="switchTab('settings')" id="tab-btn-settings" class="w-full text-left bg-white text-gray-700 hover:bg-gray-50 font-semibold py-3 px-4 rounded-xl shadow-sm transition flex items-center gap-2">
-        ⚙️ Pengaturan Toko
-      </button>
-    </aside>
+<div id="tab-voucher" style="display:none">
+<div class="card">
+<h2>Buat Voucher</h2><div class="sub">Diskon ongkir & produk, minimal belanja, produk khusus/semua + TAP/RAHASIA</div>
+<form id="voucherForm">
+<div class="form-group"><label>Kode Voucher (HURUF BESAR)</label><input type="text" id="vCode" placeholder="GRATISONGKIR / DISKON10" required style="text-transform:uppercase"></div>
+<div class="grid2">
+<div class="form-group"><label>Tipe</label><select id="vType"><option value="produk">Diskon Produk</option><option value="ongkir">Diskon Ongkir</option></select></div>
+<div class="form-group"><label>Nilai Jadi</label><select id="vValueType"><option value="percent">Persen (%)</option><option value="nominal">Nominal Rp</option></select></div>
+</div>
+<div class="grid2">
+<div class="form-group"><label id="vValueLabel">Nilai %</label><input type="number" id="vValue" required></div>
+<div class="form-group"><label>Minimal Belanja Rp</label><input type="number" id="vMin" value="0"></div>
+</div>
+<div class="form-group"><label>Maks Diskon Rp (kosong = tanpa batas)</label><input type="number" id="vMax" placeholder="20000"></div>
+<div class="form-group"><label>Berlaku Untuk</label><select id="vScope" onchange="togglePS()"><option value="all">Semua Produk</option><option value="specific">Produk Khusus</option></select></div>
+<div class="form-group" id="psGroup" style="display:none"><label>Pilih Produk</label><div class="product-check" id="productCheck"></div></div>
+<div class="form-group" style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:10px">
+<label style="display:flex;gap:8px;align-items:center;cursor:pointer;font-weight:600"><input type="checkbox" id="vVisible" checked style="width:auto"> Tampilkan di katalog (customer bisa tap langsung)</label>
+<small style="display:block;margin-top:4px;color:#166534">Jika tidak dicentang = Voucher rahasia, hanya bisa ketik kode (untuk customer setia)</small>
+</div>
+<button class="btn" type="submit">Simpan Voucher</button>
+</form>
+</div>
+<div class="card"><h2>Daftar Voucher (<span id="vouchCount">0</span>)</h2><div class="list" id="vouchList"></div></div>
+</div>
 
-    <main class="md:col-span-3 space-y-6">
-      <section id="tab-products" class="space-y-4">
-        <div class="bg-white p-5 rounded-2xl shadow-sm border flex justify-between items-center">
-          <div>
-            <h2 class="text-lg font-bold text-gray-800">Daftar Produk Toko</h2>
-            <p class="text-xs text-gray-500">Kelola katalog barang, media foto/video & Pre-Order toko Anda.</p>
-          </div>
-          <button onclick="openAddProductModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-4 rounded-xl text-xs transition flex items-center gap-1 shadow-md">
-            + Tambah Produk Baru
-          </button>
-        </div>
+<div id="tab-sosmed" style="display:none">
+<div class="card">
+<h2>🎬 Welcome Video</h2><div class="sub">Upload video MP4 (max 10MB) atau tempel link YouTube. Akan muncul di atas katalog sebagai background welcome</div>
+<form id="videoForm">
+<div class="form-group"><label>Upload Video MP4 (max 10MB) - untuk welcome background</label><input type="file" id="welcomeVideoFile" accept="video/mp4,video/webm"></div>
+<div class="form-group"><label>Atau Tempel Link YouTube (contoh: https://www.youtube.com/watch?v=xxxx)</label><input type="url" id="welcomeVideoYoutube" placeholder="https://youtube.com/watch?v=..."></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+<button class="btn" type="submit" style="background:#111827">Simpan Video</button>
+<button class="btn btn-sec" type="button" onclick="removeWelcomeVideo()">Hapus Video</button>
+</div>
+<div id="videoPreview" style="margin-top:10px;display:none"><small style="color:#6b7280">Preview:</small><div style="margin-top:6px;border-radius:10px;overflow:hidden;background:#000;aspect-ratio:16/9"><video id="prevVideo" style="width:100%;height:100%;object-fit:cover" controls muted loop></video></div></div>
+</form>
+</div>
 
-        <div class="bg-white rounded-2xl shadow-sm border overflow-hidden">
-          <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm">
-              <thead class="bg-gray-50 border-b text-xs font-bold text-gray-600 uppercase">
-                <tr>
-                  <th class="p-4">Foto Utama</th>
-                  <th class="p-4">Nama Produk</th>
-                  <th class="p-4">Terjual</th>
-                  <th class="p-4">Status Stok</th>
-                  <th class="p-4">Harga</th>
-                  <th class="p-4 text-center">Aksi</th>
-                </tr>
-              </thead>
-              <tbody id="admin-product-table" class="divide-y text-xs"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
+<div class="card">
+<h2>✨ Welcome Teks Mengetik (Latin)</h2><div class="sub">Teks berjalan di atas katalog dengan efek ketik. Bisa pakai &lt;span&gt; untuk highlight kuning. Contoh: Selamat datang di &lt;span&gt;TokoKu&lt;/span&gt;</div>
+<form id="welcomeForm">
+<div class="form-group"><label>Teks 1</label><input type="text" id="w1" placeholder="Selamat datang di <span>TokoKu</span>"></div>
+<div class="form-group"><label>Teks 2</label><input type="text" id="w2" placeholder="Dapatkan <span>Gratis Ongkir</span>"></div>
+<div class="form-group"><label>Teks 3</label><input type="text" id="w3" placeholder="Follow Sosmed di Menu ☰"></div>
+<div class="form-group"><label>Teks 4 (Latin / Lorem)</label><input type="text" id="w4" placeholder="Lorem ipsum dolor sit amet - <span>Kualitas Terjamin</span>"></div>
+<div class="form-group" style="background:#fefce8;border:1px solid #fde68a;border-radius:10px;padding:10px">
+<label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="wSound" checked style="width:auto"> Aktifkan suara tik-tik ketik (default ON)</label>
+<small style="color:#92400e">Customer bisa matikan di katalog dengan tombol 🔊</small>
+</div>
+<button class="btn" type="submit">Simpan Welcome Teks</button>
+</form>
+</div>
 
-      <section id="tab-vouchers" class="hidden space-y-4">
-        <div class="bg-white p-5 rounded-2xl shadow-sm border flex justify-between items-center">
-          <div>
-            <h2 class="text-lg font-bold text-gray-800">Daftar Voucher Diskon</h2>
-            <p class="text-xs text-gray-500">Buat, hapus, atau atur visibilitas voucher di web toko.</p>
-          </div>
-          <button onclick="openAddVoucherModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-4 rounded-xl text-xs transition flex items-center gap-1 shadow-md">
-            + Buat Voucher Baru
-          </button>
-        </div>
+<div class="card">
+<h2>☰ Menu Sosmed - Link Follow</h2><div class="sub">Atur link Facebook, Instagram, Telegram, Twitter, YouTube. Akan muncul di menu 3 garis di katalog</div>
+<form id="socialForm">
+<div class="form-group"><label>Facebook URL</label><div class="social-input"><div class="icon" style="background:#1877F2">f</div><input type="url" id="sFb" placeholder="https://facebook.com/tokoku"></div></div>
+<div class="form-group"><label>Instagram URL</label><div class="social-input"><div class="icon" style="background:linear-gradient(45deg,#feda75,#fa7e1e,#d62976)">IG</div><input type="url" id="sIg" placeholder="https://instagram.com/tokoku"></div></div>
+<div class="form-group"><label>Telegram URL</label><div class="social-input"><div class="icon" style="background:#26A5E4">TG</div><input type="url" id="sTg" placeholder="https://t.me/tokoku"></div></div>
+<div class="form-group"><label>Twitter / X URL</label><div class="social-input"><div class="icon" style="background:#000">X</div><input type="url" id="sTw" placeholder="https://x.com/tokoku"></div></div>
+<div class="form-group"><label>YouTube URL</label><div class="social-input"><div class="icon" style="background:#FF0000">▶️</div><input type="url" id="sYt" placeholder="https://youtube.com/@tokoku"></div></div>
+<button class="btn" type="submit">Simpan Link Sosmed</button>
+</form>
+</div>
+</div>
 
-        <div class="bg-white rounded-2xl shadow-sm border overflow-hidden">
-          <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm">
-              <thead class="bg-gray-50 border-b text-xs font-bold text-gray-600 uppercase">
-                <tr>
-                  <th class="p-4">Kode Voucher</th>
-                  <th class="p-4">Tipe Diskon</th>
-                  <th class="p-4">Nilai Potongan</th>
-                  <th class="p-4">Min. Belanja</th>
-                  <th class="p-4">Tampil di Toko?</th>
-                  <th class="p-4 text-center">Aksi</th>
-                </tr>
-              </thead>
-              <tbody id="admin-voucher-table" class="divide-y text-xs"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+let products=JSON.parse(localStorage.getItem('products'))||[];
+let vouchers=JSON.parse(localStorage.getItem('vouchers'))||[];
+let socialLinks=JSON.parse(localStorage.getItem('socialLinks'))||{};
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500)}
+function switchTab(t){
+document.getElementById('tab-produk').style.display=t==='produk'?'block':'none';
+document.getElementById('tab-voucher').style.display=t==='voucher'?'block':'none';
+document.getElementById('tab-sosmed').style.display=t==='sosmed'?'block':'none';
+document.getElementById('t1').classList.toggle('active',t==='produk');
+document.getElementById('t2').classList.toggle('active',t==='voucher');
+document.getElementById('t3').classList.toggle('active',t==='sosmed');
+if(t==='voucher') renderCheck();
+if(t==='sosmed') loadSocialForm();
+}
+const imgI=document.getElementById('image'), prev=document.getElementById('preview'), dText=document.getElementById('dropText'), dArea=document.getElementById('dropArea');
+imgI.addEventListener('change', e=>{const f=e.target.files[0]; if(!f)return; if(f.size>2*1024*1024){alert('Max 2MB');return;} const r=new FileReader(); r.onload=()=>{prev.src=r.result;prev.classList.add('show');dText.textContent='Ganti foto'}; r.readAsDataURL(f);});
+dArea.addEventListener('dragover', e=>e.preventDefault()); dArea.addEventListener('drop', e=>{e.preventDefault(); imgI.files=e.dataTransfer.files; imgI.dispatchEvent(new Event('change'));});
+document.getElementById('productForm').addEventListener('submit', e=>{e.preventDefault(); const name=document.getElementById('name').value.trim(), price=document.getElementById('price').value, desc=document.getElementById('description').value.trim(); const file=imgI.files[0]; const r=new FileReader(); r.readAsDataURL(file); r.onload=()=>{products.push({id:Date.now(),name,price,image:r.result,description:desc}); localStorage.setItem('products',JSON.stringify(products)); toast('Produk di-upload'); e.target.reset(); prev.classList.remove('show'); dText.textContent='Klik / drag foto'; renderProds();};});
+function renderProds(){document.getElementById('prodCount').textContent=products.length; const l=document.getElementById('prodList'); l.innerHTML=''; if(!products.length) l.innerHTML='<small>Belum ada produk</small>'; [...products].reverse().forEach(p=>{const d=document.createElement('div'); d.className='item'; d.innerHTML=`<div><b>${p.name}</b><br><small>Rp ${Number(p.price).toLocaleString('id-ID')}</small></div><button class="btn-sec" onclick="delProd(${p.id})">Hapus</button>`; l.appendChild(d);}); renderCheck();}
+function delProd(id){ if(!confirm('Hapus?'))return; products=products.filter(p=>p.id!==id); localStorage.setItem('products',JSON.stringify(products)); renderProds();}
+renderProds();
+function togglePS(){document.getElementById('psGroup').style.display=document.getElementById('vScope').value==='specific'?'block':'none';}
+function renderCheck(){const b=document.getElementById('productCheck'); b.innerHTML=''; if(!products.length){b.innerHTML='<small>Belum ada produk</small>'; return;} products.forEach(p=>{const lab=document.createElement('label'); lab.innerHTML=`<input type="checkbox" value="${p.id}"> ${p.name} - Rp ${Number(p.price).toLocaleString('id-ID')}`; b.appendChild(lab);});}
+document.getElementById('vValueType').addEventListener('change', ()=>{document.getElementById('vValueLabel').textContent=document.getElementById('vValueType').value==='percent'?'Nilai %':'Nilai Rp';});
+document.getElementById('voucherForm').addEventListener('submit', e=>{e.preventDefault(); const code=document.getElementById('vCode').value.trim().toUpperCase().replace(/\s/g,''); if(vouchers.find(v=>v.code===code)){alert('Kode sudah ada');return;} const type=document.getElementById('vType').value, valueType=document.getElementById('vValueType').value, value=Number(document.getElementById('vValue').value), minPurchase=Number(document.getElementById('vMin').value||0), maxDiscount=document.getElementById('vMax').value?Number(document.getElementById('vMax').value):null, scope=document.getElementById('vScope').value; let applicableIds='all'; if(scope==='specific'){const chk=[...document.querySelectorAll('#productCheck input:checked')].map(i=>Number(i.value)); if(!chk.length){alert('Pilih produk');return;} applicableIds=chk;} const isPublic=document.getElementById('vVisible').checked; const v={id:Date.now(),code,type,valueType,value,minPurchase,maxDiscount,scope,applicableIds,isPublic}; vouchers.push(v); localStorage.setItem('vouchers',JSON.stringify(vouchers)); toast('Voucher '+code+' disimpan'); e.target.reset(); document.getElementById('psGroup').style.display='none'; renderVouchers();});
+function renderVouchers(){document.getElementById('vouchCount').textContent=vouchers.length; const l=document.getElementById('vouchList'); l.innerHTML=''; if(!vouchers.length){l.innerHTML='<small>Contoh: GRATISONGKIR = ongkir 100% max 15000, DISKON10 = produk 10%</small>'; return;} [...vouchers].reverse().forEach(v=>{const val=v.valueType==='percent'?v.value+'%':'Rp '+Number(v.value).toLocaleString('id-ID'); const min=v.minPurchase>0?'Min Rp '+Number(v.minPurchase).toLocaleString('id-ID'):'Tanpa minimal'; const scope=v.scope==='all'?'Semua produk':v.applicableIds.length+' produk'; const d=document.createElement('div'); d.className='item'; d.innerHTML=`<div><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><b>${v.code}</b><span class="badge ${v.type==='ongkir'?'badge-ongkir':'badge-produk'}">${v.type.toUpperCase()}</span><span class="badge" style="background:${v.isPublic!==false?'#eab308':'#6b7280'}">${v.isPublic!==false?'TAP':'RAHASIA'}</span></div><small>${val} • ${min} • ${scope} ${v.maxDiscount?'• Maks Rp '+Number(v.maxDiscount).toLocaleString('id-ID'):''}</small></div><button class="btn-sec" onclick="delVouch(${v.id})">Hapus</button>`; l.appendChild(d);});}
+function delVouch(id){ if(!confirm('Hapus voucher?'))return; vouchers=vouchers.filter(v=>v.id!==id); localStorage.setItem('vouchers',JSON.stringify(vouchers)); renderVouchers();}
+renderVouchers();
+function loadSocialForm(){
+document.getElementById('sFb').value=socialLinks.fb||''; document.getElementById('sIg').value=socialLinks.ig||''; document.getElementById('sTg').value=socialLinks.tg||''; document.getElementById('sTw').value=socialLinks.tw||''; document.getElementById('sYt').value=socialLinks.yt||'';
+let w=JSON.parse(localStorage.getItem('welcomeTexts'))||[];
+document.getElementById('w1').value=(w[0]||'').replace(/"/g,'&quot;');
+document.getElementById('w2').value=(w[1]||'').replace(/"/g,'&quot;');
+document.getElementById('w3').value=(w[2]||'').replace(/"/g,'&quot;');
+document.getElementById('w4').value=(w[3]||'').replace(/"/g,'&quot;');
+}
+document.getElementById('welcomeForm').addEventListener('submit', e=>{
+ e.preventDefault();
+ let texts=[
+  document.getElementById('w1').value.trim(),
+  document.getElementById('w2').value.trim(),
+  document.getElementById('w3').value.trim(),
+  document.getElementById('w4').value.trim()
+ ].filter(t=>t!=='');
+ if(texts.length===0){ alert('Isi minimal 1 teks'); return; }
+ localStorage.setItem('welcomeTexts', JSON.stringify(texts));
+ const soundOn = document.getElementById('wSound').checked;
+ localStorage.setItem('typingSoundEnabled', JSON.stringify(soundOn));
+ toast('Welcome teks + suara disimpan! Cek katalog');
+});
 
-      <section id="tab-activity" class="hidden space-y-4">
-        <div class="bg-white p-5 rounded-2xl shadow-sm border flex justify-between items-center">
-          <div>
-            <h2 class="text-lg font-bold text-gray-800">Aktivitas & Data Login Pelanggan</h2>
-            <p class="text-xs text-gray-500">Memuat rincian nama, nomor HP, email, alamat lengkap, dan perangkat pelanggan.</p>
-          </div>
-          <button onclick="loadActivityLogs()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded-xl text-xs transition shadow-md">
-            🔄 Refresh Data
-          </button>
-        </div>
 
-        <div class="bg-white rounded-2xl shadow-sm border overflow-hidden">
-          <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm">
-              <thead class="bg-gray-50 border-b text-xs font-bold text-gray-600 uppercase">
-                <tr>
-                  <th class="p-4">Waktu</th>
-                  <th class="p-4">Nama Pelanggan</th>
-                  <th class="p-4">Kontak (No. HP & Email)</th>
-                  <th class="p-4">Alamat Lengkap</th>
-                  <th class="p-4">Aktivitas / Perangkat</th>
-                </tr>
-              </thead>
-              <tbody id="admin-activity-table" class="divide-y text-xs"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <section id="tab-settings" class="hidden space-y-4">
-        <div class="bg-white p-6 rounded-2xl shadow-sm border space-y-4">
-          <h2 class="text-lg font-bold text-gray-800 border-b pb-3">Pengaturan Toko & Kontak</h2>
-          <div>
-            <label class="block text-xs font-semibold text-gray-600 mb-1">Nomor WhatsApp Admin (Awali dengan 62)</label>
-            <input type="text" id="setting-wa" class="w-full border rounded-xl p-2.5 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Contoh: 6281234567890">
-            <p class="text-[11px] text-gray-400 mt-1">Nomor ini yang akan menerima rincian order dari pembeli.</p>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-gray-600 mb-1">Nomor E-Wallet (DANA / OVO / GoPay)</label>
-            <input type="text" id="setting-ewallet" class="w-full border rounded-xl p-2.5 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Contoh: 0812-3456-7890 (a.n Mas Aji)">
-          </div>
-          <button onclick="saveSettings()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 px-6 rounded-xl text-xs shadow-md transition">
-            💾 Simpan Pengaturan Toko
-          </button>
-        </div>
-      </section>
-    </main>
-  </div>
-
-  <!-- MODAL PRODUK -->
-  <div id="product-modal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-lg rounded-2xl overflow-hidden shadow-2xl p-6 space-y-4 max-h-[90vh] overflow-y-auto">
-      <div class="flex justify-between items-center border-b pb-3">
-        <h3 id="modal-title" class="text-base font-bold text-gray-800">Tambah Produk Baru</h3>
-        <button onclick="closeProductModal()" class="text-gray-400 hover:text-gray-600 font-bold text-xl">&times;</button>
-      </div>
-
-      <input type="hidden" id="prod-id">
-
-      <div class="space-y-3 text-xs">
-        <div>
-          <label class="block font-semibold text-gray-600 mb-1">Nama Produk *</label>
-          <input type="text" id="prod-name" class="w-full border rounded-lg p-2 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Contoh: Lampu BiLED Projie 2.5 Inch">
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block font-semibold text-gray-600 mb-1">Harga (Rp) *</label>
-            <input type="number" id="prod-price" class="w-full border rounded-lg p-2 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="350000">
-          </div>
-          <div>
-            <label class="block font-semibold text-gray-600 mb-1">Kategori *</label>
-            <input type="text" id="prod-category" class="w-full border rounded-lg p-2 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Aksesoris Motor">
-          </div>
-        </div>
-
-        <div class="space-y-2 bg-blue-50/60 border border-blue-100 p-3 rounded-xl">
-          <div>
-            <label class="block font-bold text-blue-900 mb-1">URL Gambar/Foto Produk * (Bisa beberapa, 1 URL per baris)</label>
-            <textarea id="prod-images" rows="3" class="w-full border rounded-lg p-2 focus:ring-2 focus:ring-indigo-500 outline-none bg-white font-mono text-[11px]" placeholder="https://images.unsplash.com/photo-1...
-https://images.unsplash.com/photo-2..."></textarea>
-            <p class="text-[10px] text-blue-700 mt-0.5">Baris pertama akan menjadi foto utama (cover produk).</p>
-          </div>
-          <div>
-            <label class="block font-bold text-blue-900 mb-1">URL Video Produk (YouTube / MP4, 1 URL per baris, Opsional)</label>
-            <textarea id="prod-videos" rows="2" class="w-full border rounded-lg p-2 focus:ring-2 focus:ring-indigo-500 outline-none bg-white font-mono text-[11px]" placeholder="https://www.youtube.com/watch?v=XXXXX
-https://website.com/video.mp4"></textarea>
-          </div>
-        </div>
-
-        <div class="bg-amber-50 border border-amber-200 p-3 rounded-xl space-y-2">
-          <div class="flex items-center gap-2">
-            <input type="checkbox" id="prod-is-po" onchange="togglePoInput()" class="w-4 h-4 text-amber-600 border-gray-300 rounded focus:ring-amber-500">
-            <label for="prod-is-po" class="font-bold text-amber-900 cursor-pointer">Sistem Pre-Order (PO)</label>
-          </div>
-          <div id="po-days-container" class="hidden pt-1">
-            <label class="block font-semibold text-amber-900 mb-1">Estimasi Pengerjaan / PO (Hari)</label>
-            <input type="number" id="prod-po-days" class="w-full border border-amber-300 rounded-lg p-2 bg-white focus:ring-2 focus:ring-amber-500 outline-none" placeholder="Contoh: 7" min="1">
-          </div>
-        </div>
-
-        <div>
-          <label class="block font-semibold text-gray-600 mb-1">Deskripsi Produk</label>
-          <textarea id="prod-desc" rows="3" class="w-full border rounded-lg p-2 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Penjelasan rinci mengenai produk..."></textarea>
-        </div>
-        <div>
-          <label class="block font-semibold text-gray-600 mb-1">Spesifikasi Singkat</label>
-          <input type="text" id="prod-specs" class="w-full border rounded-lg p-2 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Ukuran: 2.5 Inch | Daya: 45W | DC 12V">
-        </div>
-      </div>
-
-      <div class="flex gap-2 pt-2">
-        <button onclick="closeProductModal()" class="flex-1 border py-2.5 rounded-xl text-xs font-semibold text-gray-600 hover:bg-gray-50 transition">Batal</button>
-        <button onclick="saveProduct()" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white py-2.5 rounded-xl text-xs font-semibold shadow-md transition">Simpan Produk</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL VOUCHER -->
-  <div id="voucher-modal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-md rounded-2xl overflow-hidden shadow-2xl p-6 space-y-4">
-      <div class="flex justify-between items-center border-b pb-3">
-        <h3 class="text-base font-bold text-gray-800">Buat Voucher Diskon Baru</h3>
-        <button onclick="closeVoucherModal()" class="text-gray-400 hover:text-gray-600 font-bold text-xl">&times;</button>
-      </div>
-
-      <div class="space-y-3 text-xs">
-        <div>
-          <label class="block font-semibold text-gray-600 mb-1">Kode Voucher *</label>
-          <input type="text" id="vouch-code" class="w-full border rounded-lg p-2 focus:ring-2 focus:ring-indigo-500 outline-none uppercase font-bold" placeholder="Contoh: ONGKIRMOJOKERTO">
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block font-semibold text-gray-600 mb-1">Target Diskon *</label>
-            <select id="vouch-target" class="w-full border rounded-lg p-2 focus:ring-2 focus:ring-indigo-500 outline-none">
-              <option value="ongkir">Diskon Ongkir</option>
-              <option value="product">Diskon Produk</option>
-            </select>
-          </div>
-          <div>
-            <label class="block font-semibold text-gray-600 mb-1">Jenis Potongan *</label>
-            <select id="vouch-type" class="w-full border rounded-lg p-2 focus:ring-2 focus:ring-indigo-500 outline-none">
-              <option value="fixed">Nominal (Rp)</option>
-              <option value="percent">Persentase (%)</option>
-            </select>
-          </div>
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block font-semibold text-gray-600 mb-1">Nilai Potongan *</label>
-            <input type="number" id="vouch-value" class="w-full border rounded-lg p-2 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="10000 atau 10">
-          </div>
-          <div>
-            <label class="block font-semibold text-gray-600 mb-1">Min. Belanja (Rp)</label>
-            <input type="number" id="vouch-min" class="w-full border rounded-lg p-2 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="0 jika tanpa min.">
-          </div>
-        </div>
-        <div class="flex items-center gap-2 pt-2">
-          <input type="checkbox" id="vouch-visible" checked class="w-4 h-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500">
-          <label for="vouch-visible" class="font-semibold text-gray-700">Tampilkan voucher ini di halaman depan web toko</label>
-        </div>
-      </div>
-
-      <div class="flex gap-2 pt-2">
-        <button onclick="closeVoucherModal()" class="flex-1 border py-2.5 rounded-xl text-xs font-semibold text-gray-600 hover:bg-gray-50 transition">Batal</button>
-        <button onclick="saveVoucher()" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white py-2.5 rounded-xl text-xs font-semibold shadow-md transition">Simpan Voucher</button>
-      </div>
-    </div>
-  </div>
-
-  <script>
-  const BIN_ID = '6a63a516f5f4af5e29bc87e2';
-  const API_KEY = '$2a$10$vGiAfGJg5Zc2VGYQSGV1M.SF47FMnf7JB40mHM6gRf6gFnOMD3tiS';
-  const BIN_URL = `https://api.jsonbin.io/v3/b/${BIN_ID}`;
-
-  let products = [];
-  let vouchers = [];
-  let activities = [];
-  let storeSettings = { wa: "", ewallet: "" };
-  let storeData = {};
-
-  window.onload = async function() {
-    document.getElementById("admin-product-table").innerHTML = `<tr><td colspan="6" class="p-6 text-center font-bold text-blue-600">⏳ Sedang mengambil data dari server...</td></tr>`;
-    
-    try {
-      const response = await fetch(BIN_URL, {
-        headers: { 'X-Master-Key': API_KEY }
-      });
-      const data = await response.json();
-      storeData = data.record;
-      
-      products = storeData.products || [];
-      vouchers = storeData.vouchers || [];
-      activities = storeData.activities || [];
-      storeSettings = storeData.settings || { wa: "", ewallet: "" };
-
-      renderAdminProducts();
-      renderAdminVouchers();
-      renderAdminActivities();
-      loadSettings();
-    } catch (error) {
-      alert("Gagal memuat data dari internet! Pastikan BIN_ID dan API_KEY benar.");
+// Welcome Video handling
+function youtubeToEmbed(url){
+  try{
+    const reg = /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([^&\?\/]+)/;
+    const m = url.match(reg);
+    if(m && m[1]){
+      return 'https://www.youtube.com/embed/' + m[1];
     }
+  }catch(e){}
+  return null;
+}
+document.getElementById('welcomeVideoFile').addEventListener('change', e=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  if(file.size > 10*1024*1024){ alert('Max 10MB!'); return; }
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    const preview = document.getElementById('videoPreview');
+    const v = document.getElementById('prevVideo');
+    preview.style.display='block';
+    v.src = reader.result;
   };
-
-  async function saveDataToServer() {
-    storeData = { products, vouchers, activities, settings: storeSettings };
-    try {
-      await fetch(BIN_URL, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-Master-Key': API_KEY
-        },
-        body: JSON.stringify(storeData)
-      });
-    } catch (error) {
-      alert("Terjadi kesalahan saat menyimpan ke server online!");
+  reader.readAsDataURL(file);
+});
+document.getElementById('videoForm').addEventListener('submit', e=>{
+  e.preventDefault();
+  const fileInput = document.getElementById('welcomeVideoFile');
+  const ytInput = document.getElementById('welcomeVideoYoutube').value.trim();
+  if(ytInput){
+    const embed = youtubeToEmbed(ytInput);
+    if(!embed){ alert('Link YouTube tidak valid'); return; }
+    localStorage.setItem('welcomeVideo', embed);
+    localStorage.setItem('welcomeVideoType', 'youtube');
+    toast('Welcome video YouTube disimpan!');
+    document.getElementById('videoPreview').style.display='none';
+    return;
+  }
+  if(fileInput.files[0]){
+    const file = fileInput.files[0];
+    const reader = new FileReader();
+    reader.onload = ()=>{
+      localStorage.setItem('welcomeVideo', reader.result);
+      localStorage.setItem('welcomeVideoType', 'file');
+      toast('Welcome video disimpan! (10MB max)');
+    };
+    reader.readAsDataURL(file);
+  } else {
+    alert('Pilih file video atau tempel link YouTube');
+  }
+});
+function removeWelcomeVideo(){
+  if(!confirm('Hapus welcome video?')) return;
+  localStorage.removeItem('welcomeVideo');
+  localStorage.removeItem('welcomeVideoType');
+  document.getElementById('videoPreview').style.display='none';
+  document.getElementById('welcomeVideoFile').value='';
+  document.getElementById('welcomeVideoYoutube').value='';
+  toast('Welcome video dihapus');
+}
+(function loadVideoPreview(){
+  const v = localStorage.getItem('welcomeVideo');
+  const t = localStorage.getItem('welcomeVideoType');
+  if(v && t==='file'){
+    const preview = document.getElementById('videoPreview');
+    const el = document.getElementById('prevVideo');
+    if(preview && el){
+      preview.style.display='block';
+      el.src = v;
     }
   }
-
-  function renderAdminProducts() {
-    const tableBody = document.getElementById("admin-product-table");
-    if(products.length === 0) {
-      tableBody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-gray-400">Belum ada produk. Klik "+ Tambah Produk Baru".</td></tr>`;
-      return;
-    }
-
-    tableBody.innerHTML = products.map(p => {
-      const poBadge = p.isPreOrder 
-        ? `<span class="bg-amber-100 text-amber-800 font-bold px-2 py-0.5 rounded text-[10px]">⏳ PO (${p.poDays} Hari)</span>`
-        : `<span class="bg-emerald-100 text-emerald-700 font-semibold px-2 py-0.5 rounded text-[10px]">⚡ Ready Stock</span>`;
-
-      const soldCount = p.sold || 0;
-      const mainImg = (p.images && p.images.length > 0) ? p.images[0] : (p.image || '');
-
-      return `
-        <tr class="hover:bg-gray-50 transition">
-          <td class="p-3"><img src="${mainImg}" class="w-12 h-12 object-cover rounded-lg border"></td>
-          <td class="p-3">
-            <p class="font-semibold text-gray-800">${p.name}</p>
-            <span class="text-[10px] text-gray-400">${p.category}</span>
-          </td>
-          <td class="p-3 font-bold text-indigo-600">🔥 Terjual ${soldCount}</td>
-          <td class="p-3">${poBadge}</td>
-          <td class="p-3 font-bold text-blue-600">Rp ${Number(p.price).toLocaleString('id-ID')}</td>
-          <td class="p-3 text-center">
-            <div class="flex justify-center gap-2">
-              <button onclick="editProduct(${p.id})" class="bg-amber-500 hover:bg-amber-600 text-white px-2.5 py-1 rounded-md transition font-semibold">Edit</button>
-              <button onclick="deleteProduct(${p.id})" class="bg-red-500 hover:bg-red-600 text-white px-2.5 py-1 rounded-md transition font-semibold">Hapus</button>
-            </div>
-          </td>
-        </tr>
-      `;
-    }).join('');
-  }
-
-  function renderAdminActivities() {
-    const tableBody = document.getElementById("admin-activity-table");
-    if(!activities || activities.length === 0) {
-      tableBody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-gray-400">Belum ada data pelanggan masuk dari perangkat lain.</td></tr>`;
-      return;
-    }
-
-    tableBody.innerHTML = activities.map(act => `
-      <tr class="hover:bg-gray-50 transition">
-        <td class="p-3 text-gray-500 text-[11px]">${act.time}</td>
-        <td class="p-3 font-bold text-gray-800">${act.name}</td>
-        <td class="p-3 space-y-0.5">
-          <p class="text-indigo-600 font-semibold">📞 ${act.phone}</p>
-          <p class="text-gray-500 text-[11px]">✉️ ${act.email}</p>
-        </td>
-        <td class="p-3 text-gray-700 max-w-xs">${act.address}</td>
-        <td class="p-3">
-          <span class="bg-blue-100 text-blue-700 font-bold px-2 py-0.5 rounded text-[10px] block w-max mb-1">${act.type}</span>
-          <span class="text-[10px] text-gray-400">📱 ${act.device}</span>
-        </td>
-      </tr>
-    `).join('');
-  }
-
-  async function loadActivityLogs() {
-    try {
-      const response = await fetch(BIN_URL, { headers: { 'X-Master-Key': API_KEY } });
-      const data = await response.json();
-      activities = data.record.activities || [];
-      renderAdminActivities();
-      alert("Data aktivitas berhasil diperbarui dari server!");
-    } catch (error) {
-      alert("Gagal memuat data aktivitas.");
+  if(v && t==='youtube'){
+    const inp = document.getElementById('welcomeVideoYoutube');
+    if(inp){
+      // reverse to watch url for display
+      inp.value = v;
     }
   }
+})();
 
-  function togglePoInput() {
-    const isPo = document.getElementById("prod-is-po").checked;
-    const poContainer = document.getElementById("po-days-container");
-    if (isPo) { poContainer.classList.remove("hidden"); } 
-    else { poContainer.classList.add("hidden"); document.getElementById("prod-po-days").value = ""; }
-  }
-
-  function openAddProductModal() {
-    document.getElementById("modal-title").innerText = "Tambah Produk Baru";
-    document.getElementById("prod-id").value = "";
-    document.getElementById("prod-name").value = "";
-    document.getElementById("prod-price").value = "";
-    document.getElementById("prod-category").value = "";
-    document.getElementById("prod-images").value = "";
-    document.getElementById("prod-videos").value = "";
-    document.getElementById("prod-is-po").checked = false;
-    document.getElementById("prod-po-days").value = "";
-    document.getElementById("prod-desc").value = "";
-    document.getElementById("prod-specs").value = "";
-    togglePoInput();
-    document.getElementById("product-modal").classList.remove("hidden");
-  }
-
-  function editProduct(id) {
-    const p = products.find(item => item.id === id);
-    if(!p) return;
-    document.getElementById("modal-title").innerText = "Edit Produk";
-    document.getElementById("prod-id").value = p.id;
-    document.getElementById("prod-name").value = p.name;
-    document.getElementById("prod-price").value = p.price;
-    document.getElementById("prod-category").value = p.category;
-    document.getElementById("prod-images").value = (p.images && p.images.length > 0) ? p.images.join('\n') : (p.image || '');
-    document.getElementById("prod-videos").value = (p.videos && p.videos.length > 0) ? p.videos.join('\n') : '';
-    document.getElementById("prod-is-po").checked = p.isPreOrder || false;
-    document.getElementById("prod-po-days").value = p.poDays || "";
-    document.getElementById("prod-desc").value = p.description || "";
-    document.getElementById("prod-specs").value = p.specs || "";
-    togglePoInput();
-    document.getElementById("product-modal").classList.remove("hidden");
-  }
-
-  function closeProductModal() { document.getElementById("product-modal").classList.add("hidden"); }
-
-  async function saveProduct() {
-    const id = document.getElementById("prod-id").value;
-    const name = document.getElementById("prod-name").value.trim();
-    const price = Number(document.getElementById("prod-price").value);
-    const category = document.getElementById("prod-category").value.trim();
-    const images = document.getElementById("prod-images").value.trim().split('\n').map(s => s.trim()).filter(Boolean);
-    const videos = document.getElementById("prod-videos").value.trim().split('\n').map(s => s.trim()).filter(Boolean);
-    const isPreOrder = document.getElementById("prod-is-po").checked;
-    const poDays = isPreOrder ? Number(document.getElementById("prod-po-days").value) || 1 : 0;
-    const description = document.getElementById("prod-desc").value.trim();
-    const specs = document.getElementById("prod-specs").value.trim();
-
-    if(!name || !price || !category || images.length === 0) { alert("Data wajib diisi!"); return; }
-    if(isPreOrder && poDays <= 0) { alert("Masukkan estimasi hari PO!"); return; }
-
-    if(id) {
-      const index = products.findIndex(p => p.id === Number(id));
-      if(index !== -1) {
-        products[index] = { 
-          ...products[index],
-          id: Number(id), name, price, category, image: images[0], images, videos, isPreOrder, poDays, description, specs 
-        };
-      }
-    } else {
-      const newId = products.length > 0 ? Math.max(...products.map(p => p.id)) + 1 : 1;
-      products.push({ id: newId, name, price, category, image: images[0], images, videos, isPreOrder, poDays, description, specs, sold: 0 });
-    }
-
-    renderAdminProducts();
-    closeProductModal();
-    await saveDataToServer();
-    alert("Produk berhasil disimpan ke server!");
-  }
-
-  async function deleteProduct(id) {
-    if(confirm("Yakin ingin menghapus produk ini?")) {
-      products = products.filter(p => p.id !== id);
-      renderAdminProducts();
-      await saveDataToServer();
-    }
-  }
-
-  function renderAdminVouchers() {
-    const tableBody = document.getElementById("admin-voucher-table");
-    if(vouchers.length === 0) {
-      tableBody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-gray-400">Belum ada voucher.</td></tr>`;
-      return;
-    }
-    tableBody.innerHTML = vouchers.map(v => {
-      const valText = v.type === 'fixed' ? `Rp ${Number(v.value).toLocaleString('id-ID')}` : `${v.value}%`;
-      const visibleBadge = v.isVisible ? `<span class="bg-emerald-100 text-emerald-700 font-bold px-2 py-0.5 rounded text-[10px]">Tampil di Toko</span>` : `<span class="bg-gray-100 text-gray-500 font-semibold px-2 py-0.5 rounded text-[10px]">Disembunyikan</span>`;
-      return `
-        <tr class="hover:bg-gray-50 transition">
-          <td class="p-3 font-bold text-indigo-700 tracking-wider">${v.code}</td>
-          <td class="p-3 font-medium">${v.target === 'ongkir' ? '🚚 Ongkir' : '🛍️ Produk'}</td>
-          <td class="p-3 font-bold text-emerald-600">${valTest}</td>
-          <td class="p-3 text-gray-600">Rp ${Number(v.minPurchase || 0).toLocaleString('id-ID')}</td>
-          <td class="p-3">${visibleBadge}</td>
-          <td class="p-3 text-center">
-            <div class="flex justify-center gap-1.5">
-              <button onclick="toggleVoucherVisibility(${v.id})" class="bg-blue-500 hover:bg-blue-600 text-white px-2 py-1 rounded-md transition font-semibold text-[11px]">${v.isVisible ? 'Sembunyikan' : 'Tampilkan'}</button>
-              <button onclick="deleteVoucher(${v.id})" class="bg-red-500 hover:bg-red-600 text-white px-2 py-1 rounded-md transition font-semibold text-[11px]">Hapus</button>
-            </div>
-          </td>
-        </tr>
-      `;
-    }).join('');
-  }
-
-  function openAddVoucherModal() {
-    document.getElementById("vouch-code").value = "";
-    document.getElementById("vouch-value").value = "";
-    document.getElementById("vouch-min").value = "";
-    document.getElementById("vouch-visible").checked = true;
-    document.getElementById("voucher-modal").classList.remove("hidden");
-  }
-  function closeVoucherModal() { document.getElementById("voucher-modal").classList.add("hidden"); }
-
-  async function saveVoucher() {
-    const code = document.getElementById("vouch-code").value.trim().toUpperCase();
-    const value = Number(document.getElementById("vouch-value").value);
-    
-    if(!code || value <= 0) { alert("Kode dan Nilai harus diisi!"); return; }
-    if(vouchers.find(v => v.code === code)) { alert("Kode voucher sudah ada!"); return; }
-
-    const newId = vouchers.length > 0 ? Math.max(...vouchers.map(v => v.id)) + 1 : 1;
-    vouchers.push({
-      id: newId, code, 
-      target: document.getElementById("vouch-target").value, 
-      type: document.getElementById("vouch-type").value, 
-      value, 
-      minPurchase: Number(document.getElementById("vouch-min").value) || 0, 
-      isVisible: document.getElementById("vouch-visible").checked
-    });
-
-    renderAdminVouchers();
-    closeVoucherModal();
-    await saveDataToServer();
-    alert("Voucher berhasil disimpan ke server!");
-  }
-
-  async function toggleVoucherVisibility(id) {
-    const v = vouchers.find(item => item.id === id);
-    if(v) {
-      v.isVisible = !v.isVisible;
-      renderAdminVouchers();
-      await saveDataToServer();
-    }
-  }
-
-  async function deleteVoucher(id) {
-    if(confirm("Yakin ingin menghapus voucher ini?")) {
-      vouchers = vouchers.filter(v => v.id !== id);
-      renderAdminVouchers();
-      await saveDataToServer();
-    }
-  }
-
-  function loadSettings() {
-    document.getElementById("setting-wa").value = storeSettings.wa || "";
-    document.getElementById("setting-ewallet").value = storeSettings.ewallet || "";
-  }
-
-  async function saveSettings() {
-    const wa = document.getElementById("setting-wa").value.trim();
-    if(!wa) { alert("Nomor WhatsApp Admin tidak boleh kosong!"); return; }
-    
-    storeSettings.wa = wa;
-    storeSettings.ewallet = document.getElementById("setting-ewallet").value.trim();
-    
-    await saveDataToServer();
-    alert("Pengaturan toko berhasil diperbarui ke server!");
-  }
-
-  function switchTab(tab) {
-    ["products", "vouchers", "activity", "settings"].forEach(t => {
-      document.getElementById(`tab-${t}`).classList.add("hidden");
-      document.getElementById(`tab-btn-${t}`).className = "w-full text-left bg-white text-gray-700 hover:bg-gray-50 font-semibold py-3 px-4 rounded-xl shadow-sm transition flex items-center gap-2";
-    });
-    document.getElementById(`tab-${tab}`).classList.remove("hidden");
-    document.getElementById(`tab-btn-${tab}`).className = "w-full text-left bg-indigo-600 text-white font-semibold py-3 px-4 rounded-xl shadow-sm transition flex items-center gap-2";
-  }
-  </script>
-</body>
+document.getElementById('socialForm').addEventListener('submit', e=>{e.preventDefault(); socialLinks={fb:document.getElementById('sFb').value.trim(), ig:document.getElementById('sIg').value.trim(), tg:document.getElementById('sTg').value.trim(), tw:document.getElementById('sTw').value.trim(), yt:document.getElementById('sYt').value.trim()}; localStorage.setItem('socialLinks',JSON.stringify(socialLinks)); toast('Link sosmed disimpan!');});
+loadSocialForm();
+</script>
+<script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script></body>
 </html>
